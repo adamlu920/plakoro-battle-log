@@ -207,9 +207,14 @@ function addRound(data={}) {
   row.append(bar,grid);
   const inputs={};
   for (const [name,caption] of [['us','我方角色'],['build','我方版本／流派'],['them','對手角色'],['theirBuild','對手版本／流派']]) {
-    const control=make('input');
-    if (name==='us'||name==='them') control.setAttribute('list','battle-roles');
-    control.value=data[name]||'';
+    const isRole=name==='us'||name==='them';
+    const value=data[name]||'';
+    const names=Object.keys(catalog);
+    if (isRole && value && !names.includes(value)) names.push(value);
+    const control=isRole
+      ? select([['','請選擇角色'],...names.map(roleName=>[roleName,roleName])])
+      : make('input');
+    control.value=value;
     inputs[name]=field(grid,caption,control);
   }
   inputs.first=field(grid,'先後攻',select([['','未記'],['我方','我方先攻'],['對手','對手先攻']]));
@@ -245,13 +250,15 @@ function addRound(data={}) {
   }
 
   const diceBox=make('fieldset'), diceGrid=make('div'), preset=select([]), notes=make('input');
+  const roundOptions=make('details');
+  roundOptions.className='round-options';
   diceBox.append(make('legend','能量骰配置'));
   const presetGrid=make('div');
   presetGrid.className='grid';
   field(presetGrid,'套用預設',preset);
   notes.placeholder='例如：借用水飛晶片、固定面用其他屬性';
-  field(presetGrid,'骰面備註',notes);
-  diceBox.append(presetGrid,make('small','預設為範例，可直接改面。公、母面相容性與晶片數量請按實物核對。'));
+  field(roundOptions,'骰面備註',notes);
+  diceBox.append(presetGrid);
   diceGrid.className='dice';
   const typeOptions=[['','—'],...types.map(type=>[type,type])];
   const dice=Array.from({length:3},(_,index)=>{
@@ -274,12 +281,10 @@ function addRound(data={}) {
     diceGrid.append(panel);
     return picks;
   });
-  diceBox.append(diceGrid);
-  const roundOptions=make('details');
-  roundOptions.className='round-options';
-  roundOptions.open=!window.matchMedia('(max-width:600px)').matches;
-  roundOptions.append(make('summary','能量骰與關鍵回合'),diceBox);
-  row.append(roundOptions);
+  roundOptions.prepend(make('summary','逐面調整三顆能量骰'));
+  roundOptions.append(make('small','預設為範例。公、母面相容性與晶片數量請按實物核對。'),diceGrid);
+  diceBox.append(roundOptions);
+  row.append(diceBox);
   inputs.detail=field(roundOptions,'關鍵回合',make('textarea'));
   inputs.detail.placeholder='發動招式、傷害、控骰、擊墜或接棒血量';
   inputs.detail.value=data.detail||'';
@@ -298,13 +303,13 @@ function addRound(data={}) {
     });
   }
   function drawPresets() {
-    optionList(preset,[['','選擇預設或直接選骰面'],...Object.keys(presets[role]||{}).map(name=>[name,name])]);
+    optionList(preset,[['',role?'選擇能量骰預設':'先選我方角色'],...Object.keys(presets[role]||{}).map(name=>[name,name]),['custom','自訂骰面・逐面選擇']]);
   }
   preset.onchange=()=>{
     const name=preset.value;
     const layout=(presets[role]||{})[name];
     if (layout) layout.forEach((values,index)=>setDie(index,values));
-    preset.value='';
+    if (layout||name==='custom') roundOptions.open=true;
   };
   inputs.us.onchange=()=>{
     const nextRole=text(inputs.us.value);
@@ -332,6 +337,7 @@ function addRound(data={}) {
       const faces=picks.map(pair=>pair.map(control=>control.value));
       if (!faces.some(pair=>pair.some(Boolean))) return;
       if (faces.some(pair=>pair.some(value=>!value))) {
+        roundOptions.open=true;
         throw Error(`${title.textContent}的第 ${index+1} 顆骰還沒選滿。請補齊六面，或將整顆留空。`);
       }
       serialized.push(`骰${index+1}=${faces.map(pair=>pair.join('＋')).join('、')}`);
@@ -491,10 +497,6 @@ function download(filename,content,type) {
   } catch (_) {message('此預覽環境不允許下載。');}
 }
 function init() {
-  const roles=make('datalist');
-  roles.id='battle-roles';
-  Object.keys(catalog).forEach(name=>roles.append(new Option(name)));
-  document.body.append(roles);
   form=make('form');
   const grid=make('div');grid.className='grid';
   for (const [name,title] of [['date','日期'],['event','賽事'],['stage','輪次'],['opponent','對手'],['format','賽制'],['result','整場結果'],['own','我方登記陣容'],['enemy','對手登記陣容']]) {
@@ -561,7 +563,6 @@ function init() {
     const copy=document.documentElement.cloneNode(true);
     ['editor','filter','metrics','stats','history','status'].forEach(id=>{copy.querySelector('#'+id).textContent='';});
     copy.querySelector('#heading').textContent='新增戰報';
-    copy.querySelector('#battle-roles').remove();
     download('PLAKORO_Battle_Log.html','<!doctype html>\n'+copy.outerHTML,'text/html;charset=utf-8');
   };
   reset();
