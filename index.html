@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PLAKORO 戰報記錄器</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf5f2;color:#183436;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:16px}
+header,section{padding:18px;margin-bottom:14px;border-radius:14px}
+header{background:#153f43;color:white}section{background:white;border:1px solid #cadbd6}
+h1,h2,h3,p{margin:0 0 9px}h1{font-size:clamp(24px,5vw,36px)}h2{font-size:20px}h3{font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:9px}
+.bar,.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label{display:block;font-weight:600}
+input,select,textarea,button{font:inherit}
+input:not([type=checkbox]),select,textarea{width:100%;margin-top:3px;padding:7px;border:1px solid #8daaa3;border-radius:7px;background:white;color:#183436}
+button{cursor:pointer;background:white;color:#163f40;border:1px solid #86aaa1;border-radius:7px;padding:7px 11px}
+button.primary{background:#087368;color:white;border-color:#087368}
+:focus-visible{outline:3px solid #dc9c37;outline-offset:2px}
+textarea{min-height:55px}
+article,fieldset,details{border:1px solid #ccdcd7;border-radius:8px;margin:9px 0;padding:10px;min-width:0}
+article{background:#f6fbf9}legend{font-weight:700}summary{cursor:pointer;font-weight:700}
+.chips label{border:1px solid #b0cdc5;border-radius:6px;padding:4px 8px;background:white}
+.dice{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:8px}
+.die{display:grid;grid-template-columns:1fr 1fr;gap:7px;background:white}
+.die legend{padding:0 5px}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;margin-bottom:12px}
+th,td{text-align:left;padding:6px 9px;border-bottom:1px solid #cfded9;white-space:nowrap}
+th,#metrics{background:#e2f2eb}#metrics{padding:10px;margin:10px 0;border-radius:8px}
+#status{margin-top:10px;color:#285c54}small{color:#42655e}[hidden]{display:none!important}
+</style>
+</head><body>
+<main>
+<header>
+<h1>PLAKORO 戰報記錄器</h1>
+<div class="bar">
+<button type="button" id="html">下載 HTML</button>
+<button type="button" id="backup">JSON 備份</button>
+<button type="button" id="import">匯入 JSON</button>
+<button type="button" id="csv">匯出 CSV</button>
+<input type="file" id="file" accept=".json,application/json" hidden="">
+</div>
+</header>
+<section>
+<h2 id="heading">新增戰報</h2>
+<div id="editor"></div>
+<p id="status" role="status"></p>
+</section>
+<section>
+<h2>戰報與統計</h2>
+<div class="grid">
+<label>賽制<select id="filter"></select></label>
+<label>搜尋<input id="search" type="search" placeholder="角色、賽事、招式或對手"></label>
+</div>
+<div id="metrics"></div>
+<div id="stats"></div>
+<h3>戰報清單</h3>
+<div id="history"></div>
+</section>
+</main>
+<script>
+(function () {
+'use strict';
+
+const formats = {
+  blind:'3V3 BO3・盲排／固定順序',
+  counter:'3V3 BO3・先派／後選',
+  reveal:'3V3 BO3・同時出角後選招',
+  wheel:'車輪戰・不可主動交換',
+  rotation:'輪轉戰・可交換',
+  other:'其他'
+};
+const catalog = {
+  耿鬼:'陰森射擊 倒栽蔥 影子束縛 汙泥炸彈 幽靈戲法',
+  火焰鳥:'翅膀連擊 飛天 火焰之翼 火焰漩渦 高溫吐息 熱風 燃盡',
+  傑尼龜:'縮入殼中 水之波動 龜殼攻擊 水流暴怒 水槍 泡沫光線 泥巴射擊',
+  妙蛙種子:'藤鞭 飛葉快刀 寄生種子 打草結 突擊 終極吸取',
+  小火龍:'加熱 火花 噴射火焰 烈焰風暴 火焰牙 閃電拳',
+  皮卡丘:'咬 電擊 電擊連打 十萬伏特 打雷 伏特攻擊 鋼鐵尾巴',
+  伊布:'撒嬌 蹦蹦跳跳',
+  夢幻:'念力 幻象光線 記憶跳接 精神射擊 精神強念 反射',
+  大岩蛇:'衝撞 巨岩衝撞 岩石衝撞 岩石壁 岩崩 落石 狂野衝撞 強硬衝擊 岩石屏障 鐵尾 陀螺球',
+  臭泥:'毒瓦斯 劇毒回復 毒液炸彈 汙泥包圍',
+  大甲:'剪刀斷頭台 必殺鉗 突擊 狂暴揮擊',
+  閃電鳥:'雙重打雷 電磁閃光 放電 燕返 飛天 雷電鎖鏈 伏特衝刺',
+  急凍鳥:'羽棲 飛天 空氣利刃 冰凍射擊 冰之翼 冰凍俯衝 凍結之刃 暴風雪 絕對零度',
+  路卡利歐:'發勁 迴旋踢 氣場突刺 波導彈 波導拳 波動關節',
+  巨金怪:'四則運算 廣域壓制 直擊印章 重磅衝撞 彗星拳 大爆炸',
+  烈空座:'撕裂 龍之波動 龍之火焰 龍爪 龍尾 龍之爆破 逆鱗狂暴',
+  甲賀忍蛙:'水槍 攀瀑 變幻斬 水手裏劍 分身之術 試刀',
+  波士可多拉:'鋼鐵身軀 暴君之盾 強力鋼鐵 鐵頭 突擊 冰凍拳',
+  勾魂眼:'欺詐 挖掘 惡之波動 寶石閃耀',
+  小鍛匠:'吸取之吻',
+  吉利蛋:'吃蛋',
+  七夕青鳥:'啄 輕飄飄飛行 羽棲 翅膀攻擊 飛翔 神鳥猛擊 月亮之力',
+  快龍:'龍之波動 利爪劈擊 颶風之尾 神速'
+};
+const types = ['火','水','電','草','鬥','超','惡','鋼','飛','龍','無'];
+const labels = {W:'勝',L:'敗',B:'輪空',U:'未記'};
+const fields = ['date','event','stage','opponent','format','result','own','enemy','notes'];
+const roundFields = ['us','build','them','theirBuild','first','outcome','moves','dice','detail'];
+const faceLabels = ['公面','母面','單能量 1','單能量 2','雙能量 1','雙能量 2'];
+const key = 'plakoro-battle-log-v1';
+const get = id => document.getElementById(id);
+const text = value => typeof value === 'string' ? value.trim() : '';
+const split = value => text(value).split(/[、,，\n]+/).map(text).filter(Boolean);
+const perfect = (main,other) => [main,other,main,main,main+'＋'+main,main+'＋'+main];
+const triple = (main,other) => Array.from({length:3},()=>perfect(main,other));
+const presets = {
+  耿鬼:{'純惡｜三顆完美惡骰':triple('惡','水')},
+  火焰鳥:{
+    '火飛｜兩火骰＋一混合骰':[perfect('火','飛'),perfect('火','飛'),['火','飛','火','飛','火＋飛','火＋飛']],
+    '純火｜三顆完美火骰':triple('火','飛')
+  },
+  傑尼龜:{
+    '純水｜三顆完美水骰':triple('水','鬥'),
+    '水鬥｜兩水骰＋一混合骰':[perfect('水','鬥'),perfect('水','鬥'),['水','鬥','水','鬥','水＋鬥','水＋鬥']]
+  },
+  閃電鳥:{'純電｜三顆完美電骰':triple('電','飛')},
+  路卡利歐:{'純鬥｜三顆完美鬥骰':triple('鬥','鋼')},
+  巨金怪:{'純鋼｜三顆完美鋼骰':triple('鋼','鬥')},
+  波士可多拉:{'純鋼｜三顆完美鋼骰':triple('鋼','鬥')},
+  甲賀忍蛙:{'純水｜三顆完美水骰':triple('水','鬥')},
+  急凍鳥:{
+    '純水｜三顆完美水骰':triple('水','飛'),
+    '水飛｜水骰、飛骰、混合骰':[
+      perfect('水','飛'),
+      ['水','飛','飛','飛','飛＋飛','飛＋飛'],
+      ['水','飛','水','飛','水＋飛','水＋飛']
+    ]
+  },
+  烈空座:{
+    '偏火｜火電雙能量':Array.from({length:3},()=>['火','惡','火','火','火＋電','火＋電']),
+    '偏電｜火電雙能量':Array.from({length:3},()=>['電','惡','電','電','火＋電','火＋電'])
+  },
+  七夕青鳥:{
+    '純飛｜雙飛面':Array.from({length:3},()=>['鋼','飛','飛','飛','飛＋飛','飛＋飛']),
+    '飛超｜飛超面':Array.from({length:3},()=>['鋼','飛','飛','飛','飛＋超','飛＋超'])
+  },
+  快龍:{
+    '偏電｜水電雙能量':Array.from({length:3},()=>['電','鬥','電','電','水＋電','水＋電']),
+    '偏水｜水電雙能量':Array.from({length:3},()=>['水','鬥','水','水','水＋電','水＋電'])
+  }
+};
+let entries = [], editing = '', form, rounds;
+const controls = {};
+
+function make(tag,caption) {
+  const item=document.createElement(tag);
+  if (caption != null) item.textContent=caption;
+  return item;
+}
+function button(caption,action) {
+  const item=make('button',caption);
+  item.type='button';
+  item.onclick=action;
+  return item;
+}
+function optionList(select,items) {
+  select.textContent='';
+  items.forEach(([value,caption])=>select.add(new Option(caption,value)));
+  return select;
+}
+function select(items) { return optionList(make('select'),items); }
+function field(parent,title,input) {
+  const label=make('label',title);
+  label.append(input);
+  parent.append(label);
+  return input;
+}
+function message(caption) {get('status').textContent=caption;}
+
+function addRound(data={}) {
+  const row=make('article'), bar=make('div'), title=make('h3'), grid=make('div');
+  bar.className='bar';grid.className='grid';
+  bar.append(title,button('移除',()=>{row.remove();renumber();}));
+  row.append(bar,grid);
+  const inputs={};
+  for (const [name,caption] of [['us','我方角色'],['build','我方版本／流派'],['them','對手角色'],['theirBuild','對手版本／流派']]) {
+    const control=make('input');
+    if (name==='us'||name==='them') control.setAttribute('list','battle-roles');
+    control.value=data[name]||'';
+    inputs[name]=field(grid,caption,control);
+  }
+  inputs.first=field(grid,'先後攻',select([['','未記'],['我方','我方先攻'],['對手','對手先攻']]));
+  inputs.outcome=field(grid,'結果',select([['','未記'],['W','勝／擊墜'],['L','敗／被擊墜']]));
+  inputs.first.value=data.first||'';
+  inputs.outcome.value=data.outcome||'';
+
+  const moveBox=make('fieldset'), chips=make('div'), moveStatus=make('small');
+  chips.className='chips';
+  moveBox.append(make('legend','攜帶招式'),chips,moveStatus);
+  row.append(moveBox);
+  let role=text(inputs.us.value);
+  function checked() {return Array.from(chips.querySelectorAll('input:checked'),input=>input.value);}
+  function countMoves() {
+    const count=checked().length;
+    moveStatus.textContent=`已選 ${count}／4 招`;
+    chips.querySelectorAll('input').forEach(input=>{input.disabled=!input.checked&&count>=4;});
+  }
+  function drawMoves(previous) {
+    chips.textContent='';
+    const known=(catalog[role]||'').split(' ').filter(Boolean);
+    const names=Array.from(new Set([...known,...previous]));
+    if (!names.length) chips.append(make('small',role?'此角色的招式資料待補。':'先選角色，再勾選招式。'));
+    names.forEach(name=>{
+      const check=make('input');
+      check.type='checkbox';check.value=name;check.checked=previous.includes(name);
+      check.onchange=countMoves;
+      const label=make('label');
+      label.append(check,document.createTextNode(' '+name));
+      chips.append(label);
+    });
+    countMoves();
+  }
+
+  const diceBox=make('fieldset'), diceGrid=make('div'), preset=select([]), notes=make('input');
+  diceBox.append(make('legend','能量骰配置'));
+  const presetGrid=make('div');
+  presetGrid.className='grid';
+  field(presetGrid,'套用預設',preset);
+  notes.placeholder='例如：借用水飛晶片、固定面用其他屬性';
+  field(presetGrid,'骰面備註',notes);
+  diceBox.append(presetGrid,make('small','預設為範例，可直接改面。公、母面相容性與晶片數量請按實物核對。'));
+  diceGrid.className='dice';
+  const typeOptions=[['','—'],...types.map(type=>[type,type])];
+  const dice=Array.from({length:3},(_,index)=>{
+    const panel=make('fieldset');
+    panel.className='die';
+    panel.append(make('legend',`第 ${index+1} 顆骰`));
+    const picks=faceLabels.map((caption,faceIndex)=>{
+      if (faceIndex<4) return [field(panel,caption,select(typeOptions))];
+      const group=make('div'), pair=make('div');
+      group.append(make('strong',caption));
+      pair.className='dual';
+      const first=select(typeOptions), second=select(typeOptions);
+      first.setAttribute('aria-label',caption+'第一屬性');
+      second.setAttribute('aria-label',caption+'第二屬性');
+      pair.append(first,second);
+      group.append(pair);
+      panel.append(group);
+      return [first,second];
+    });
+    diceGrid.append(panel);
+    return picks;
+  });
+  diceBox.append(diceGrid);
+  row.append(diceBox);
+  inputs.detail=field(row,'關鍵回合',make('textarea'));
+  inputs.detail.placeholder='發動招式、傷害、控骰、擊墜或接棒血量';
+  inputs.detail.value=data.detail||'';
+
+  function setDie(index,values) {
+    dice[index].forEach((picks,faceIndex)=>{
+      const raw=text(values[faceIndex]);
+      const parts=/^雙.$/.test(raw)?[raw[1],raw[1]]:raw.replace(/\+/g,'＋').split('＋');
+      picks.forEach((control,part)=>{
+        const value=parts[part]||'';
+        if (value && !Array.from(control.options).some(option=>option.value===value)) {
+          control.add(new Option(value,value));
+        }
+        control.value=value;
+      });
+    });
+  }
+  function drawPresets() {
+    optionList(preset,[['','選擇預設或直接選骰面'],...Object.keys(presets[role]||{}).map(name=>[name,name])]);
+  }
+  preset.onchange=()=>{
+    const name=preset.value;
+    const layout=(presets[role]||{})[name];
+    if (layout) layout.forEach((values,index)=>setDie(index,values));
+    preset.value='';
+  };
+  inputs.us.onchange=()=>{
+    const nextRole=text(inputs.us.value);
+    if (nextRole!==role) {
+      role=nextRole;
+      drawMoves([]);
+      drawPresets();
+    }
+  };
+
+  drawMoves(split(data.moves));drawPresets();
+  let parsed=false;
+  for (const part of text(data.dice).split('｜')) {
+    const match=part.match(/^骰([123])=(.*)$/);
+    if (match) {setDie(Number(match[1])-1,split(match[2]));parsed=true;}
+    else if (part.startsWith('備註=')) {notes.value=part.slice(3);parsed=true;}
+  }
+  if (!parsed) notes.value=data.dice||'';
+
+  row.collect=()=>{
+    const picked=checked();
+    if (picked.length>4) throw Error(title.textContent+'最多四招。');
+    const serialized=[];
+    dice.forEach((picks,index)=>{
+      const faces=picks.map(pair=>pair.map(control=>control.value));
+      if (!faces.some(pair=>pair.some(Boolean))) return;
+      if (faces.some(pair=>pair.some(value=>!value))) {
+        throw Error(`${title.textContent}的第 ${index+1} 顆骰還沒選滿。請補齊六面，或將整顆留空。`);
+      }
+      serialized.push(`骰${index+1}=${faces.map(pair=>pair.join('＋')).join('、')}`);
+    });
+    if (text(notes.value)) serialized.push('備註='+text(notes.value));
+    return {...Object.fromEntries(Object.entries(inputs).map(([name,input])=>[name,text(input.value)])),
+      moves:picked.join('、'),dice:serialized.join('｜')};
+  };
+  rounds.append(row);
+  renumber();
+}
+
+function renumber() {
+  Array.from(rounds.children).forEach((row,index)=>{
+    row.querySelector('h3').textContent=`第 ${index+1} 局／擊墜`;
+  });
+}
+function reset() {
+  editing='';
+  form.reset();
+  const today=new Date();
+  controls.date.value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
+  get('heading').textContent='新增戰報';
+  rounds.textContent='';
+  addRound();
+}
+function normalize(raw) {
+  if (!raw || !Array.isArray(raw.rounds)) throw Error('戰報缺少逐局資料。');
+  const entry=Object.fromEntries(fields.map(name=>[name,text(raw[name])]));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(entry.date)||!entry.event||!Object.prototype.hasOwnProperty.call(formats,entry.format)) {
+    throw Error('請確認日期、賽事及賽制。');
+  }
+  if (!['auto','W','L','B','U'].includes(entry.result)) throw Error('整場結果格式不正確。');
+  entry.id=text(raw.id)||Date.now()+'-'+Math.random().toString(36).slice(2);
+  entry.rounds=raw.rounds.map(round=>{
+    if (!round || typeof round!=='object') throw Error('局次資料格式不正確。');
+    const normalized=Object.fromEntries(roundFields.map(name=>[name,text(round[name])]));
+    if (!['','W','L'].includes(normalized.outcome)) throw Error('逐局結果格式不正確。');
+    return normalized;
+  });
+  return entry;
+}
+function commit(next) {
+  entries=next;
+  let persisted=true;
+  try {localStorage.setItem(key,JSON.stringify(entries));}
+  catch (_) {persisted=false;}
+  render();
+  return persisted;
+}
+function category(entry) {
+  if (['wheel','rotation'].includes(entry.format)) return '車輪／輪轉擊墜';
+  return entry.format==='other'?'其他賽制逐局':'BO3 單局';
+}
+function matchResult(entry) {
+  if (entry.result!=='auto') return entry.result;
+  if (entry.format==='other') return 'U';
+  const target=category(entry)==='BO3 單局'?2:3;
+  const wins=entry.rounds.filter(round=>round.outcome==='W').length;
+  const losses=entry.rounds.filter(round=>round.outcome==='L').length;
+  if (wins===target&&losses<target) return 'W';
+  if (losses===target&&wins<target) return 'L';
+  return 'U';
+}
+function visible() {
+  const filter=get('filter').value, query=text(get('search').value).toLowerCase();
+  return entries.filter(entry=>(!filter||filter===entry.format)&&(!query||JSON.stringify(entry).toLowerCase().includes(query)));
+}
+function rate(w,l) {return w+l?(100*w/(w+l)).toFixed(1)+'%':'—';}
+function table(headers,data) {
+  const box=make('div'), grid=make('table');
+  box.className='scroll';
+  const head=grid.createTHead().insertRow();
+  headers.forEach(label=>head.append(make('th',label)));
+  const body=grid.createTBody();
+  data.forEach(values=>{
+    const row=body.insertRow();
+    values.forEach(value=>row.append(make('td',String(value))));
+  });
+  box.append(grid);
+  return box;
+}
+function render() {
+  const list=visible(), stats=get('stats'), history=get('history');
+  const wins=list.filter(entry=>matchResult(entry)==='W').length;
+  const losses=list.filter(entry=>matchResult(entry)==='L').length;
+  const byes=list.filter(entry=>matchResult(entry)==='B').length;
+  get('metrics').textContent=`${wins} 勝 ${losses} 敗｜場次勝率 ${rate(wins,losses)}｜輪空 ${byes}｜${list.length} 筆戰報`;
+  stats.textContent='';history.textContent='';
+  const groups=new Map();
+  function tally(map,name,outcome) {
+    const counts=map.get(name)||[0,0];
+    counts[outcome==='W'?0:1]++;
+    map.set(name,counts);
+  }
+  list.forEach(entry=>{
+    if (matchResult(entry)==='B') return;
+    entry.rounds.forEach(round=>{
+      if (!round.us||!round.outcome) return;
+      const name=category(entry);
+      if (!groups.has(name)) groups.set(name,{roles:new Map(),pairs:new Map()});
+      const group=groups.get(name);
+      tally(group.roles,round.us,round.outcome);
+      if (round.them) {
+        const us=[round.us,round.build].filter(Boolean).join('・');
+        const them=[round.them,round.theirBuild].filter(Boolean).join('・');
+        tally(group.pairs,`${us} vs ${them}／${round.first||'先攻未記'}`,round.outcome);
+      }
+    });
+  });
+  const rows=map=>Array.from(map,([name,[w,l]])=>[name,w,l,w+l,rate(w,l)]).sort((a,b)=>b[3]-a[3]);
+  groups.forEach((group,name)=>{
+    stats.append(make('h3',name),table(['角色','勝／擊墜','敗／被擊墜','樣本','勝績比例'],rows(group.roles)));
+    if (group.pairs.size) {
+      const details=make('details');
+      details.append(make('summary','展開對位與先攻統計'),table(['對位','勝／擊墜','敗／被擊墜','樣本','勝績比例'],rows(group.pairs)));
+      stats.append(details);
+    }
+  });
+  if (!list.length) history.append(make('p','目前沒有符合條件的戰報。'));
+  list.sort((a,b)=>b.date.localeCompare(a.date)).forEach(entry=>{
+    const details=make('details'), actions=make('div');
+    actions.className='bar';
+    details.append(make('summary',`${entry.date}　${entry.event} ${entry.stage}　${labels[matchResult(entry)]}`));
+    details.append(make('p',`${formats[entry.format]}${entry.opponent?'｜對手 '+entry.opponent:''}`));
+    if (entry.own||entry.enemy) details.append(make('p',`登記陣容：${entry.own||'未記'} ／ ${entry.enemy||'未記'}`));
+    entry.rounds.forEach((round,index)=>{
+      details.append(make('p',`${index+1}. ${round.us||'未記'} vs ${round.them||'未記'}｜${labels[round.outcome]||'未記'}`));
+      if (round.moves) details.append(make('p','招式：'+round.moves));
+      if (round.dice) details.append(make('p','骰面：'+round.dice));
+      if (round.detail) details.append(make('p',round.detail));
+    });
+    if (entry.notes) details.append(make('p',entry.notes));
+    actions.append(button('編輯',()=>{
+      editing=entry.id;
+      fields.forEach(name=>{controls[name].value=entry[name];});
+      rounds.textContent='';
+      entry.rounds.forEach(addRound);
+      get('heading').textContent='編輯戰報';
+      get('heading').scrollIntoView();
+    }),button('刪除',()=>{
+      if (!confirm('刪除這筆戰報？')) return;
+      const saved=commit(entries.filter(item=>item.id!==entry.id));
+      if (editing===entry.id) reset();
+      message(saved?'已刪除戰報。':'已從本次頁面移除，請匯出 JSON 保留變更。');
+    }));
+    details.append(actions);history.append(details);
+  });
+}
+function download(filename,content,type) {
+  try {
+    const url=URL.createObjectURL(new Blob([content],{type}));
+    const link=make('a');
+    link.href=url;link.download=filename;
+    document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1500);
+  } catch (_) {message('此預覽環境不允許下載。');}
+}
+function init() {
+  const roles=make('datalist');
+  roles.id='battle-roles';
+  Object.keys(catalog).forEach(name=>roles.append(new Option(name)));
+  document.body.append(roles);
+  form=make('form');
+  const grid=make('div');grid.className='grid';
+  for (const [name,title] of [['date','日期'],['event','賽事'],['stage','輪次'],['opponent','對手'],['format','賽制'],['result','整場結果'],['own','我方登記陣容'],['enemy','對手登記陣容']]) {
+    let input=make('input');
+    if (name==='date') input.type='date';
+    if (name==='date'||name==='event') input.required=true;
+    if (name==='format') input=select(Object.entries(formats));
+    if (name==='result') input=select([['auto','依逐局結果判定'],...Object.entries(labels)]);
+    controls[name]=field(grid,title,input);
+  }
+  rounds=make('div');
+  const addBar=make('div'), saveBar=make('div');
+  addBar.className='bar';saveBar.className='bar';
+  addBar.append(button('＋ 加一局／擊墜',()=>addRound()),button('補到三局',()=>{while(rounds.children.length<3)addRound();}));
+  const save=make('button','儲存戰報');save.type='submit';save.className='primary';
+  saveBar.append(save,button('清空表單',()=>{reset();message('已清空表單。');}));
+  form.append(grid,rounds,addBar);
+  controls.notes=field(form,'賽後筆記',make('textarea'));
+  form.append(saveBar);
+  get('editor').append(form);
+  optionList(get('filter'),[['','全部賽制'],...Object.entries(formats)]);
+  get('filter').onchange=render;
+  get('search').oninput=render;
+  form.onsubmit=event=>{
+    event.preventDefault();
+    try {
+      const raw=Object.fromEntries(fields.map(name=>[name,text(controls[name].value)]));
+      raw.id=editing;
+      raw.rounds=Array.from(rounds.children,row=>row.collect()).filter(round=>Object.values(round).some(Boolean));
+      const entry=normalize(raw);
+      const saved=commit([entry,...entries.filter(item=>item.id!==entry.id)]);
+      reset();
+      message(saved?'戰報已儲存。':'戰報已加入本次頁面，請匯出 JSON 保留資料。');
+    } catch(error) {message(error.message);}
+  };
+  get('backup').onclick=()=>download('PLAKORO_backup.json',JSON.stringify({version:1,entries},null,2),'application/json');
+  get('import').onclick=()=>get('file').click();
+  get('file').onchange=async event=>{
+    const input=event.target,file=input.files[0];
+    if (!file) return;
+    try {
+      const data=JSON.parse(await file.text());
+      if (data.version!==1||!Array.isArray(data.entries)) throw Error('請選擇 PLAKORO JSON 備份。');
+      const incoming=data.entries.map(normalize);
+      const merged=new Map(entries.map(entry=>[entry.id,entry]));
+      let added=0;
+      incoming.forEach(entry=>{if(!merged.has(entry.id)){merged.set(entry.id,entry);added++;}});
+      const saved=commit(Array.from(merged.values()));
+      message(`匯入 ${added} 筆，略過 ${incoming.length-added} 筆重複紀錄。${saved?'':'請匯出 JSON 保留資料。'}`);
+    } catch(error) {message('匯入失敗：'+error.message);}
+    finally {input.value='';}
+  };
+  get('csv').onclick=()=>{
+    const rows=[['戰報 ID','日期','賽事','輪次','對手','賽制','整場結果','我方陣容','對手陣容','局次','我方角色','我方流派','對手角色','對手流派','先攻','逐局結果','攜帶招式','骰面','關鍵回合','賽後筆記']];
+    visible().forEach(entry=>{
+      const base=[entry.id,entry.date,entry.event,entry.stage,entry.opponent,formats[entry.format],labels[matchResult(entry)],entry.own,entry.enemy];
+      if (!entry.rounds.length) rows.push([...base,...Array(10).fill(''),entry.notes]);
+      entry.rounds.forEach((round,index)=>rows.push([...base,index+1,...roundFields.map(name=>name==='outcome'?labels[round[name]]||'':round[name]),entry.notes]));
+    });
+    const cell=value=>'"'+String(value).replace(/^\s*[=+\-@]/,part=>"'"+part).replace(/"/g,'""')+'"';
+    download('PLAKORO_battles.csv','\uFEFF'+rows.map(row=>row.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8');
+  };
+  get('html').onclick=()=>{
+    const copy=document.documentElement.cloneNode(true);
+    ['editor','filter','metrics','stats','history','status'].forEach(id=>{copy.querySelector('#'+id).textContent='';});
+    copy.querySelector('#heading').textContent='新增戰報';
+    copy.querySelector('#battle-roles').remove();
+    download('PLAKORO_Battle_Log.html','<!doctype html>\n'+copy.outerHTML,'text/html;charset=utf-8');
+  };
+  reset();
+  try {
+    const stored=localStorage.getItem(key);
+    if (stored) entries=JSON.parse(stored).map(normalize);
+    message('選好角色後，可勾選招式、套用能量骰預設或逐面調整。');
+  } catch (_) {message('瀏覽器儲存無法讀取。請使用 JSON 匯入和備份。');}
+  render();
+}
+function start() {
+  try {init();}
+  catch(error) {message('載入失敗：'+error.message);}
+}
+if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',start,{once:true});
+else start();
+})();
+</script>
+</body></html>
