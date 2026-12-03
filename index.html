@@ -30,6 +30,34 @@ article{background:#f6fbf9}legend{font-weight:700}summary{cursor:pointer;font-we
 th,td{text-align:left;padding:6px 9px;border-bottom:1px solid #cfded9;white-space:nowrap}
 th,#metrics{background:#e2f2eb}#metrics{padding:10px;margin:10px 0;border-radius:8px}
 #status{margin-top:10px;color:#285c54}small{color:#42655e}[hidden]{display:none!important}
+
+/* Keep native iOS controls inside their grid tracks. */
+.grid > *, .dice > *, .die > *, header, section, article, details, fieldset {min-width:0}
+input:not([type=checkbox]), select, textarea {min-width:0;max-width:100%}
+input[type=date] {display:block;appearance:none;-webkit-appearance:none}
+input[type=date]::-webkit-date-and-time-value {min-width:0;text-align:left}
+#editor input[type=date] {min-height:44px}
+.round-options {background:white}
+.round-options[open] > summary {margin-bottom:8px}
+@media(max-width:600px) {
+  body {font-size:16px}
+  main {padding:10px}
+  header,section {padding:13px;border-radius:12px}
+  h1 {font-size:clamp(21px,5.7vw,28px)}
+  .grid,.dice {grid-template-columns:minmax(0,1fr)}
+  .round-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .round-fields > :nth-child(-n+4) {grid-column:1/-1}
+  input:not([type=checkbox]),select,textarea,button {font-size:16px}
+  input:not([type=checkbox]),select,button {min-height:44px}
+  header .bar {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  header button {padding-inline:5px}
+  .round-options > summary {min-height:44px;line-height:44px}
+  .die {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dual {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dual select {padding-inline:3px}
+  .chips label {display:flex;align-items:center;min-height:40px}
+  summary,p {overflow-wrap:anywhere}
+}
 </style>
 </head><body>
 <main>
@@ -174,7 +202,7 @@ function message(caption) {get('status').textContent=caption;}
 
 function addRound(data={}) {
   const row=make('article'), bar=make('div'), title=make('h3'), grid=make('div');
-  bar.className='bar';grid.className='grid';
+  bar.className='bar';grid.className='grid round-fields';
   bar.append(title,button('移除',()=>{row.remove();renumber();}));
   row.append(bar,grid);
   const inputs={};
@@ -247,8 +275,12 @@ function addRound(data={}) {
     return picks;
   });
   diceBox.append(diceGrid);
-  row.append(diceBox);
-  inputs.detail=field(row,'關鍵回合',make('textarea'));
+  const roundOptions=make('details');
+  roundOptions.className='round-options';
+  roundOptions.open=!window.matchMedia('(max-width:600px)').matches;
+  roundOptions.append(make('summary','能量骰與關鍵回合'),diceBox);
+  row.append(roundOptions);
+  inputs.detail=field(roundOptions,'關鍵回合',make('textarea'));
   inputs.detail.placeholder='發動招式、傷害、控骰、擊墜或接棒血量';
   inputs.detail.value=data.detail||'';
 
