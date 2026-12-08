@@ -117,7 +117,7 @@ const catalog = {
   路卡利歐:'發勁 迴旋踢 氣場突刺 波導彈 波導拳 波動關節',
   巨金怪:'四則運算 廣域壓制 直擊印章 重磅衝撞 彗星拳 大爆炸',
   烈空座:'撕裂 龍之波動 龍之火焰 龍爪 龍尾 龍之爆破 逆鱗狂暴',
-  甲賀忍蛙:'水槍 攀瀑 變幻斬 水手裏劍 分身之術 試刀',
+  甲賀忍蛙:'水槍 攀瀑 變幻斬 踢倒 水手裏劍 分身之術 試刀',
   波士可多拉:'鋼鐵身軀 暴君之盾 強力鋼鐵 鐵頭 突擊 冰凍拳',
   勾魂眼:'欺詐 挖掘 惡之波動 寶石閃耀',
   小鍛匠:'吸取之吻',
@@ -126,7 +126,7 @@ const catalog = {
   快龍:'龍之波動 利爪劈擊 颶風之尾 神速'
 };
 const types = ['火','水','電','草','鬥','超','惡','鋼','飛','龍','無'];
-const labels = {W:'勝',L:'敗',B:'輪空',U:'未記'};
+const labels = {W:'勝',L:'敗',B:'輪空',U:'未記',N:'未出賽'};
 const fields = ['date','event','stage','opponent','format','result','own','enemy','notes'];
 const roundFields = ['us','build','them','theirBuild','first','outcome','moves','dice','detail'];
 const faceLabels = ['公面','母面','單能量 1','單能量 2','雙能量 1','雙能量 2'];
@@ -137,7 +137,7 @@ const split = value => text(value).split(/[、,，\n]+/).map(text).filter(Boolea
 const perfect = (main,other) => [main,other,main,main,main+'＋'+main,main+'＋'+main];
 const triple = (main,other) => Array.from({length:3},()=>perfect(main,other));
 const presets = {
-  耿鬼:{'純惡｜三顆完美惡骰':triple('惡','水')},
+  耿鬼:{'純惡｜三顆完美惡骰':Array.from({length:3},()=>['水','惡','惡','惡','惡＋惡','惡＋惡'])},
   火焰鳥:{
     '火飛｜兩火骰＋一混合骰':[perfect('火','飛'),perfect('火','飛'),['火','飛','火','飛','火＋飛','火＋飛']],
     '純火｜三顆完美火骰':triple('火','飛')
@@ -147,7 +147,7 @@ const presets = {
     '水鬥｜兩水骰＋一混合骰':[perfect('水','鬥'),perfect('水','鬥'),['水','鬥','水','鬥','水＋鬥','水＋鬥']]
   },
   閃電鳥:{'純電｜三顆完美電骰':triple('電','飛')},
-  路卡利歐:{'純鬥｜三顆完美鬥骰':triple('鬥','鋼')},
+  路卡利歐:{'純鬥｜三顆完美鬥骰':Array.from({length:3},()=>['鋼','鬥','鬥','鬥','鬥＋鬥','鬥＋鬥'])},
   巨金怪:{'純鋼｜三顆完美鋼骰':triple('鋼','鬥')},
   波士可多拉:{'純鋼｜三顆完美鋼骰':triple('鋼','鬥')},
   甲賀忍蛙:{'純水｜三顆完美水骰':triple('水','鬥')},
@@ -156,7 +156,7 @@ const presets = {
     '水飛｜水骰、飛骰、混合骰':[
       perfect('水','飛'),
       ['水','飛','飛','飛','飛＋飛','飛＋飛'],
-      ['水','飛','水','飛','水＋飛','水＋飛']
+      ['水','飛','水','飛','水＋飛','水＋水']
     ]
   },
   烈空座:{
@@ -218,13 +218,17 @@ function addRound(data={}) {
     inputs[name]=field(grid,caption,control);
   }
   inputs.first=field(grid,'先後攻',select([['','未記'],['我方','我方先攻'],['對手','對手先攻']]));
-  inputs.outcome=field(grid,'結果',select([['','未記'],['W','勝／擊墜'],['L','敗／被擊墜']]));
+  inputs.outcome=field(grid,'結果',select([['','未記'],['W','勝／擊墜'],['L','敗／被擊墜'],['N','未出賽']]));
   inputs.first.value=data.first||'';
   inputs.outcome.value=data.outcome||'';
 
   const moveBox=make('fieldset'), chips=make('div'), moveStatus=make('small');
   chips.className='chips';
-  moveBox.append(make('legend','攜帶招式'),chips,moveStatus);
+  moveBox.append(make('legend','攜帶招式'),chips,moveStatus,button('＋ 其他招式',()=>{
+    if (!role || checked().length>=4) return;
+    const name=text(prompt('輸入招式名稱'));
+    if (name && !/[、,，\n]/.test(name)) drawMoves([...checked(),name]);
+  }));
   row.append(moveBox);
   let role=text(inputs.us.value);
   function checked() {return Array.from(chips.querySelectorAll('input:checked'),input=>input.value);}
@@ -285,7 +289,7 @@ function addRound(data={}) {
   roundOptions.append(make('small','預設為範例。公、母面相容性與晶片數量請按實物核對。'),diceGrid);
   diceBox.append(roundOptions);
   row.append(diceBox);
-  inputs.detail=field(roundOptions,'關鍵回合',make('textarea'));
+  inputs.detail=field(grid,'關鍵回合',make('textarea'));
   inputs.detail.placeholder='發動招式、傷害、控骰、擊墜或接棒血量';
   inputs.detail.value=data.detail||'';
 
@@ -317,6 +321,8 @@ function addRound(data={}) {
       role=nextRole;
       drawMoves([]);
       drawPresets();
+      dice.forEach((_,index)=>setDie(index,[]));
+      notes.value='';
     }
   };
 
@@ -355,6 +361,15 @@ function renumber() {
     row.querySelector('h3').textContent=`第 ${index+1} 局／擊墜`;
   });
 }
+function syncSlots() {
+  const blind=controls.format.value==='blind';
+  if (blind) while(rounds.children.length<3) addRound();
+  Array.from(rounds.children).forEach((row,i)=>{
+    row.querySelector('h3').textContent=blind?'第 '+(i+1)+' 棒':'第 '+(i+1)+' 局／擊墜';
+    row.querySelector('button').hidden=blind && i<3;
+  });
+  get('round-add').hidden=blind;
+}
 function reset() {
   editing='';
   form.reset();
@@ -363,6 +378,7 @@ function reset() {
   get('heading').textContent='新增戰報';
   rounds.textContent='';
   addRound();
+  syncSlots();
 }
 function normalize(raw) {
   if (!raw || !Array.isArray(raw.rounds)) throw Error('戰報缺少逐局資料。');
@@ -375,7 +391,7 @@ function normalize(raw) {
   entry.rounds=raw.rounds.map(round=>{
     if (!round || typeof round!=='object') throw Error('局次資料格式不正確。');
     const normalized=Object.fromEntries(roundFields.map(name=>[name,text(round[name])]));
-    if (!['','W','L'].includes(normalized.outcome)) throw Error('逐局結果格式不正確。');
+    if (!['','W','L','N'].includes(normalized.outcome)) throw Error('逐局結果格式不正確。');
     return normalized;
   });
   return entry;
@@ -436,7 +452,7 @@ function render() {
   list.forEach(entry=>{
     if (matchResult(entry)==='B') return;
     entry.rounds.forEach(round=>{
-      if (!round.us||!round.outcome) return;
+      if (!round.us||!['W','L'].includes(round.outcome)) return;
       const name=category(entry);
       if (!groups.has(name)) groups.set(name,{roles:new Map(),pairs:new Map()});
       const group=groups.get(name);
@@ -457,6 +473,12 @@ function render() {
       stats.append(details);
     }
   });
+  const leads=new Map();
+  list.filter(entry=>entry.format==='blind' && matchResult(entry)!=='B').forEach(entry=>{
+    const first=entry.rounds[0];
+    if(first && first.them && first.outcome!=='N') leads.set(first.them,(leads.get(first.them)||0)+1);
+  });
+  if (leads.size) stats.append(make('h3','盲排 BO3 對手首發分布'),table(['角色','出場次數'],Array.from(leads).sort((a,b)=>b[1]-a[1])));
   if (!list.length) history.append(make('p','目前沒有符合條件的戰報。'));
   list.sort((a,b)=>b.date.localeCompare(a.date)).forEach(entry=>{
     const details=make('details'), actions=make('div');
@@ -476,8 +498,19 @@ function render() {
       fields.forEach(name=>{controls[name].value=entry[name];});
       rounds.textContent='';
       entry.rounds.forEach(addRound);
+      syncSlots();
       get('heading').textContent='編輯戰報';
       get('heading').scrollIntoView();
+    }),button('沿用陣容開下一輪',()=>{
+      if (!confirm('以這筆戰報開新一輪？目前未儲存的表單將被取代。')) return;
+      reset();
+      for (const name of ['date','event','format','own']) controls[name].value=entry[name];
+      rounds.textContent='';
+      for (const {us,build,moves,dice} of entry.rounds) addRound({us,build,moves,dice});
+      if (!rounds.children.length) addRound();
+      syncSlots();
+      get('heading').scrollIntoView();
+      message('已帶入我方配置，請填新輪次與對手。');
     }),button('刪除',()=>{
       if (!confirm('刪除這筆戰報？')) return;
       const saved=commit(entries.filter(item=>item.id!==entry.id));
@@ -504,11 +537,12 @@ function init() {
     if (name==='date') input.type='date';
     if (name==='date'||name==='event') input.required=true;
     if (name==='format') input=select(Object.entries(formats));
-    if (name==='result') input=select([['auto','依逐局結果判定'],...Object.entries(labels)]);
+    if (name==='result') input=select([['auto','依逐局結果判定'],...Object.entries(labels).filter(([code])=>code!=='N')]);
     controls[name]=field(grid,title,input);
   }
   rounds=make('div');
   const addBar=make('div'), saveBar=make('div');
+  addBar.id='round-add'; controls.format.onchange=syncSlots;
   addBar.className='bar';saveBar.className='bar';
   addBar.append(button('＋ 加一局／擊墜',()=>addRound()),button('補到三局',()=>{while(rounds.children.length<3)addRound();}));
   const save=make('button','儲存戰報');save.type='submit';save.className='primary';
@@ -525,7 +559,15 @@ function init() {
     try {
       const raw=Object.fromEntries(fields.map(name=>[name,text(controls[name].value)]));
       raw.id=editing;
-      raw.rounds=Array.from(rounds.children,row=>row.collect()).filter(round=>Object.values(round).some(Boolean));
+      const collected=Array.from(rounds.children,row=>row.collect());
+      raw.rounds=raw.format==='blind'?collected:collected.filter(round=>Object.values(round).some(Boolean));
+      if (raw.format==='blind' && raw.rounds.length===3) {
+        const [a,b,c]=raw.rounds;
+        if (['W','L'].includes(a.outcome) && a.outcome===b.outcome) {
+          if (['W','L'].includes(c.outcome)) throw Error('前兩棒已分出勝負，請確認第三棒結果。');
+          c.outcome='N';
+        }
+      }
       const entry=normalize(raw);
       const saved=commit([entry,...entries.filter(item=>item.id!==entry.id)]);
       reset();
