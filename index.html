@@ -58,6 +58,15 @@ input[type=date]::-webkit-date-and-time-value {min-width:0;text-align:left}
   .chips label {display:flex;align-items:center;min-height:40px}
   summary,p {overflow-wrap:anywhere}
 }
+.move-footer{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin-top:8px;border-top:1px solid #d8e5df}
+.custom-move{border:0;margin:0;padding:0}
+.custom-move summary{cursor:pointer;color:#08685f;list-style:none;padding:10px 0;min-height:44px}
+.custom-move summary::-webkit-details-marker{display:none}
+.custom-move[open]{flex-basis:100%}
+.move-entry{display:flex;align-items:center;gap:8px}
+.move-entry input{flex:1;min-width:0;margin:0}
+.chips label:has(input:checked){border-color:#087368;background:#dcf2e9}
+@media(max-width:600px){.round-fields>label:has(textarea){grid-column:1/-1}}
 </style>
 </head><body>
 <main>
@@ -101,29 +110,35 @@ const formats = {
   other:'其他'
 };
 const catalog = {
-  耿鬼:'陰森射擊 倒栽蔥 影子束縛 汙泥炸彈 幽靈戲法',
-  火焰鳥:'翅膀連擊 飛天 火焰之翼 火焰漩渦 高溫吐息 熱風 燃盡',
-  傑尼龜:'縮入殼中 水之波動 龜殼攻擊 水流暴怒 水槍 泡沫光線 泥巴射擊',
-  妙蛙種子:'藤鞭 飛葉快刀 寄生種子 打草結 突擊 終極吸取',
-  小火龍:'加熱 火花 噴射火焰 烈焰風暴 火焰牙 閃電拳',
-  皮卡丘:'咬 電擊 電擊連打 十萬伏特 打雷 伏特攻擊 鋼鐵尾巴',
-  伊布:'撒嬌 蹦蹦跳跳',
-  夢幻:'念力 幻象光線 記憶跳接 精神射擊 精神強念 反射',
+  妙蛙草:'葉片衝撞 催眠粉 超級吸取 進化機會',
+  妙蛙花:'強力吸取 光合作用 飛葉風暴 花瓣龍捲 毒鞭',
+  火恐龍:'吐火 灼熱煙幕 火焰尾 進化機會',
+  噴火龍:'火焰加速 火焰之翼 烈焰風暴 爆炸烈焰 閃電拳',
+  卡咪龜:'水花 龜殼重壓 水流尾 進化機會',
+  水箭龜:'龜殼強擊 雙重發射 水流暴怒 激流護盾 真氣彈',
+  耿鬼:'陰森射擊 倒栽蔥 影子束縛 汙泥炸彈 幽靈戲法 氣體包圍 精神波 暗夜封鎖',
+  火焰鳥:'翅膀連擊 飛天 火焰之翼 火焰漩渦 高溫吐息 熱風 燃盡 噴射火焰 閃焰衝鋒 暴風',
+  傑尼龜:'縮入殼中 水之波動 龜殼攻擊 水流暴怒 水槍 泡沫光線 泥巴射擊 堅硬龜殼 潑水 龜殼衝撞 旋轉攻擊 進化機會',
+  妙蛙種子:'藤鞭 飛葉快刀 寄生種子 打草結 突擊 終極吸取 酸液炸彈 芳香風暴 勾絆 微量吸取 種子炸彈 進化機會',
+  小火龍:'加熱 火花 噴射火焰 烈焰風暴 火焰牙 閃電拳 金屬爪 火焰強化 燃燒 火焰爪 熱力衝撞 進化機會',
+  皮卡丘:'咬 電擊 電擊連打 十萬伏特 打雷 伏特攻擊 鋼鐵尾巴 會心電擊',
+  伊布:'撒嬌 蹦蹦跳跳 尾巴拍擊 撞擊 猛撞 全力衝刺 咬住 躺下',
+  夢幻:'念力 幻象光線 記憶跳接 精神射擊 精神強念 反射 屏障 奇蹟光束',
   大岩蛇:'衝撞 巨岩衝撞 岩石衝撞 岩石壁 岩崩 落石 狂野衝撞 強硬衝擊 岩石屏障 鐵尾 陀螺球',
-  臭泥:'毒瓦斯 劇毒回復 毒液炸彈 汙泥包圍',
-  大甲:'剪刀斷頭台 必殺鉗 突擊 狂暴揮擊',
-  閃電鳥:'雙重打雷 電磁閃光 放電 燕返 飛天 雷電鎖鏈 伏特衝刺',
-  急凍鳥:'羽棲 飛天 空氣利刃 冰凍射擊 冰之翼 冰凍俯衝 凍結之刃 暴風雪 絕對零度',
-  路卡利歐:'發勁 迴旋踢 氣場突刺 波導彈 波導拳 波動關節',
-  巨金怪:'四則運算 廣域壓制 直擊印章 重磅衝撞 彗星拳 大爆炸',
-  烈空座:'撕裂 龍之波動 龍之火焰 龍爪 龍尾 龍之爆破 逆鱗狂暴',
-  甲賀忍蛙:'水槍 攀瀑 變幻斬 踢倒 水手裏劍 分身之術 試刀',
-  波士可多拉:'鋼鐵身軀 暴君之盾 強力鋼鐵 鐵頭 突擊 冰凍拳',
-  勾魂眼:'欺詐 挖掘 惡之波動 寶石閃耀',
-  小鍛匠:'吸取之吻',
-  吉利蛋:'吃蛋',
-  七夕青鳥:'啄 輕飄飄飛行 羽棲 翅膀攻擊 飛翔 神鳥猛擊 月亮之力',
-  快龍:'龍之波動 利爪劈擊 颶風之尾 神速'
+  臭泥:'毒瓦斯 劇毒回復 毒液炸彈 汙泥包圍 黏液投擲 毒液拳 毒液滑擊 汙泥衝撞 毒液干擾',
+  大甲:'剪刀斷頭台 必殺鉗 突擊 狂暴揮擊 集中 忍耐 角擊 劈瓦 蓄力鉗 地獄翻滾',
+  閃電鳥:'雙重打雷 電磁閃光 放電 燕返 飛天 雷電鎖鏈 伏特衝刺 電擊 雷鳴之翼 電箭',
+  急凍鳥:'羽棲 飛天 空氣利刃 冰凍射擊 冰之翼 冰凍俯衝 凍結之刃 暴風雪 絕對零度 寒冰吐息',
+  路卡利歐:'發勁 迴旋踢 氣場突刺 波導彈 波動關節 踢擊 金屬爪 真空波',
+  巨金怪:'四則運算 廣域壓制 直擊印章 重磅衝撞 彗星拳 大爆炸 光束 鋼鐵之爪',
+  烈空座:'撕裂 龍之波動 龍之火焰 龍爪 龍尾 龍之爆破 逆鱗狂暴 廣域破壞 龍捲風 打雷',
+  甲賀忍蛙:'水槍 攀瀑 變幻斬 踢倒 水手裏劍 分身之術 試刀 影子偷襲 霞斬 起草',
+  波士可多拉:'鋼鐵身軀 暴君之盾 強力鋼鐵 鐵頭 突擊 冰凍拳 金屬爪 鋼之頭槌 岩石封鎖 撞擊',
+  勾魂眼:'欺詐 挖掘 惡之波動 寶石閃耀 利爪抓擊 煽動 冰凍之風 暗影爪 絆倒 幻象光線',
+  小鍛匠:'吸取之吻 敲打 妖精之風 鐵鎚重擊 嬉鬧 金屬爪 推打 哭喊 狂野重踏 奇妙衝擊',
+  吉利蛋:'吃蛋 拍擊 機會衝撞 蜷身攻擊 吸取巴掌 掌摑 幸運拳 突飛猛撲 噴射火焰',
+  七夕青鳥:'啄 輕飄飄飛行 羽棲 燕返 飛翔 神鳥猛擊 月亮之力 催眠之歌',
+  快龍:'龍之波動 利爪劈擊 颶風之尾 神速 猛力壓碎 巨龍爆破 鱗片重壓 風暴呼喚'
 };
 const types = ['火','水','電','草','鬥','超','惡','鋼','飛','龍','無'];
 const labels = {W:'勝',L:'敗',B:'輪空',U:'未記',N:'未出賽'};
@@ -224,16 +239,33 @@ function addRound(data={}) {
 
   const moveBox=make('fieldset'), chips=make('div'), moveStatus=make('small');
   chips.className='chips';
-  moveBox.append(make('legend','攜帶招式'),chips,moveStatus,button('＋ 其他招式',()=>{
-    if (!role || checked().length>=4) return;
-    const name=text(prompt('輸入招式名稱'));
-    if (name && !/[、,，\n]/.test(name)) drawMoves([...checked(),name]);
-  }));
+  const footer=make('div'), custom=make('details'), toggle=make('summary','＋ 自訂招式');
+  const editor=make('div'), customName=make('input');
+  footer.className='move-footer'; custom.className='custom-move'; editor.className='move-entry';
+  customName.placeholder='輸入招式名稱'; customName.setAttribute('aria-label','自訂招式名稱');
+  function addCustom() {
+    const name=text(customName.value);
+    if (!role || checked().length>=4 || !name) return;
+    if (/[、,，\n]/.test(name)) {
+      customName.setCustomValidity('請一次輸入一個招式'); customName.reportValidity(); return;
+    }
+    drawMoves([...new Set([...checked(),name])]);
+    customName.value=''; custom.open=false;
+  }
+  customName.oninput=()=>customName.setCustomValidity('');
+  customName.onkeydown=e=>{
+    if(e.key==='Enter' && !e.isComposing) {e.preventDefault();addCustom();}
+  };
+  editor.append(customName,button('加入',addCustom));
+  custom.append(toggle,editor); footer.append(moveStatus,custom);
+  moveBox.append(make('legend','攜帶招式'),chips,footer);
   row.append(moveBox);
   let role=text(inputs.us.value);
   function checked() {return Array.from(chips.querySelectorAll('input:checked'),input=>input.value);}
   function countMoves() {
     const count=checked().length;
+    custom.hidden=!role || count>=4;
+    if(custom.hidden) custom.open=false;
     moveStatus.textContent=`已選 ${count}／4 招`;
     chips.querySelectorAll('input').forEach(input=>{input.disabled=!input.checked&&count>=4;});
   }
@@ -319,6 +351,7 @@ function addRound(data={}) {
     const nextRole=text(inputs.us.value);
     if (nextRole!==role) {
       role=nextRole;
+      custom.open=false; customName.value=''; customName.setCustomValidity('');
       drawMoves([]);
       drawPresets();
       dice.forEach((_,index)=>setDie(index,[]));
