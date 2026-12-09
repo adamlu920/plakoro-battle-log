@@ -67,6 +67,9 @@ input[type=date]::-webkit-date-and-time-value {min-width:0;text-align:left}
 .move-entry input{flex:1;min-width:0;margin:0}
 .chips label:has(input:checked){border-color:#087368;background:#dcf2e9}
 @media(max-width:600px){.round-fields>label:has(textarea){grid-column:1/-1}}
+.chips label{display:flex;align-items:center;gap:5px}
+.chips label span{min-width:0;overflow-wrap:anywhere}
+.chips label small{display:block;font-weight:400;font-size:.8em;line-height:1.3}
 </style>
 </head><body>
 <main>
@@ -110,40 +113,315 @@ const formats = {
   other:'其他'
 };
 const catalog = {
-  妙蛙草:'葉片衝撞 催眠粉 超級吸取 進化機會',
-  妙蛙花:'強力吸取 光合作用 飛葉風暴 花瓣龍捲 毒鞭',
-  火恐龍:'吐火 灼熱煙幕 火焰尾 進化機會',
-  噴火龍:'火焰加速 火焰之翼 烈焰風暴 爆炸烈焰 閃電拳',
-  卡咪龜:'水花 龜殼重壓 水流尾 進化機會',
-  水箭龜:'龜殼強擊 雙重發射 水流暴怒 激流護盾 真氣彈',
-  耿鬼:'陰森射擊 倒栽蔥 影子束縛 汙泥炸彈 幽靈戲法 氣體包圍 精神波 暗夜封鎖',
-  火焰鳥:'翅膀連擊 飛天 火焰之翼 火焰漩渦 高溫吐息 熱風 燃盡 噴射火焰 閃焰衝鋒 暴風',
-  傑尼龜:'縮入殼中 水之波動 龜殼攻擊 水流暴怒 水槍 泡沫光線 泥巴射擊 堅硬龜殼 潑水 龜殼衝撞 旋轉攻擊 進化機會',
-  妙蛙種子:'藤鞭 飛葉快刀 寄生種子 打草結 突擊 終極吸取 酸液炸彈 芳香風暴 勾絆 微量吸取 種子炸彈 進化機會',
-  小火龍:'加熱 火花 噴射火焰 烈焰風暴 火焰牙 閃電拳 金屬爪 火焰強化 燃燒 火焰爪 熱力衝撞 進化機會',
-  皮卡丘:'咬 電擊 電擊連打 十萬伏特 打雷 伏特攻擊 鋼鐵尾巴 會心電擊',
-  伊布:'撒嬌 蹦蹦跳跳 尾巴拍擊 撞擊 猛撞 全力衝刺 咬住 躺下',
-  夢幻:'念力 幻象光線 記憶跳接 精神射擊 精神強念 反射 屏障 奇蹟光束',
-  大岩蛇:'衝撞 巨岩衝撞 岩石衝撞 岩石壁 岩崩 落石 狂野衝撞 強硬衝擊 岩石屏障 鐵尾 陀螺球',
-  臭泥:'毒瓦斯 劇毒回復 毒液炸彈 汙泥包圍 黏液投擲 毒液拳 毒液滑擊 汙泥衝撞 毒液干擾',
-  大甲:'剪刀斷頭台 必殺鉗 突擊 狂暴揮擊 集中 忍耐 角擊 劈瓦 蓄力鉗 地獄翻滾',
-  閃電鳥:'雙重打雷 電磁閃光 放電 燕返 飛天 雷電鎖鏈 伏特衝刺 電擊 雷鳴之翼 電箭',
-  急凍鳥:'羽棲 飛天 空氣利刃 冰凍射擊 冰之翼 冰凍俯衝 凍結之刃 暴風雪 絕對零度 寒冰吐息',
-  路卡利歐:'發勁 迴旋踢 氣場突刺 波導彈 波動關節 踢擊 金屬爪 真空波',
-  巨金怪:'四則運算 廣域壓制 直擊印章 重磅衝撞 彗星拳 大爆炸 光束 鋼鐵之爪',
-  烈空座:'撕裂 龍之波動 龍之火焰 龍爪 龍尾 龍之爆破 逆鱗狂暴 廣域破壞 龍捲風 打雷',
-  甲賀忍蛙:'水槍 攀瀑 變幻斬 踢倒 水手裏劍 分身之術 試刀 影子偷襲 霞斬 起草',
-  波士可多拉:'鋼鐵身軀 暴君之盾 強力鋼鐵 鐵頭 突擊 冰凍拳 金屬爪 鋼之頭槌 岩石封鎖 撞擊',
-  勾魂眼:'欺詐 挖掘 惡之波動 寶石閃耀 利爪抓擊 煽動 冰凍之風 暗影爪 絆倒 幻象光線',
-  小鍛匠:'吸取之吻 敲打 妖精之風 鐵鎚重擊 嬉鬧 金屬爪 推打 哭喊 狂野重踏 奇妙衝擊',
-  吉利蛋:'吃蛋 拍擊 機會衝撞 蜷身攻擊 吸取巴掌 掌摑 幸運拳 突飛猛撲 噴射火焰',
-  七夕青鳥:'啄 輕飄飄飛行 羽棲 燕返 飛翔 神鳥猛擊 月亮之力 催眠之歌',
-  快龍:'龍之波動 利爪劈擊 颶風之尾 神速 猛力壓碎 巨龍爆破 鱗片重壓 風暴呼喚'
+  "妙蛙草": {
+    "葉片衝撞": "リーフタックル",
+    "催眠粉": "ねむりごな",
+    "超級吸取": "メガドレイン",
+    "進化機會": "進化チャンス！"
+  },
+  "妙蛙花": {
+    "強力吸取": "パワードレイン",
+    "光合作用": "こうごうせい",
+    "飛葉風暴": "リーフストーム",
+    "花瓣龍捲": "ブロッサムトルネード",
+    "毒鞭": "ポイズンウィップ"
+  },
+  "火恐龍": {
+    "吐火": "ひをはく",
+    "灼熱煙幕": "あついえんまく",
+    "火焰尾": "フレアテール",
+    "進化機會": "進化チャンス！"
+  },
+  "噴火龍": {
+    "火焰加速": "フレイムアクセル",
+    "火焰之翼": "ほのおのつばさ",
+    "烈焰風暴": "フレアストーム",
+    "爆炸烈焰": "ブラストバーン",
+    "閃電拳": "かみなりパンチ"
+  },
+  "卡咪龜": {
+    "水花": "スプラッシュ",
+    "龜殼重壓": "こうらプレス",
+    "水流尾": "アクアテール",
+    "進化機會": "進化チャンス！"
+  },
+  "水箭龜": {
+    "龜殼強擊": "こうらストライク",
+    "雙重發射": "ダブルランチャー",
+    "水流暴怒": "ハイドロアンガー",
+    "激流護盾": "げきりゅうシェルター",
+    "真氣彈": "きあいだま"
+  },
+  "耿鬼": {
+    "陰森射擊": "ホロウショット",
+    "倒栽蔥": "まっさかさま",
+    "影子束縛": "かげしばり",
+    "汙泥炸彈": "ヘドロばくだん",
+    "幽靈戲法": "ファントムトリック",
+    "氣體包圍": "ガスでつつむ",
+    "精神波": "サイコウェーブ",
+    "暗夜封鎖": "ナイトロック"
+  },
+  "火焰鳥": {
+    "翅膀連擊": "ウイングラッシュ",
+    "飛天": "そらをとぶ",
+    "火焰之翼": "ほのおのつばさ",
+    "火焰漩渦": "ほのおのうず",
+    "高溫吐息": "ヒートブレス",
+    "熱風": "ねっぷう",
+    "燃盡": "もえつきる",
+    "噴射火焰": "かえんほうしゃ",
+    "閃焰衝鋒": "フレアドライブ",
+    "暴風": "ぼうふう"
+  },
+  "傑尼龜": {
+    "縮入殼中": "からにこもる",
+    "水之波動": "みずのはどう",
+    "龜殼攻擊": "シェルアタック",
+    "水流暴怒": "ハイドロアンガー",
+    "水槍": "みずでっぽう",
+    "泡沫光線": "バブルこうせん",
+    "泥巴射擊": "マッドショット",
+    "堅硬龜殼": "カチカチこうら",
+    "潑水": "みずかけ",
+    "龜殼衝撞": "こうらタックル",
+    "旋轉攻擊": "かいてんアタック",
+    "進化機會": "進化チャンス！"
+  },
+  "妙蛙種子": {
+    "藤鞭": "つるのむち",
+    "飛葉快刀": "はっぱカッター",
+    "寄生種子": "やどりぎのタネ",
+    "打草結": "くさむすび",
+    "突擊": "とつげき",
+    "終極吸取": "ギガドレイン",
+    "酸液炸彈": "アシッドボム",
+    "芳香風暴": "アロマストーム",
+    "勾絆": "ひっかける",
+    "微量吸取": "プチドレイン",
+    "種子炸彈": "タネばくだん",
+    "進化機會": "進化チャンス！"
+  },
+  "小火龍": {
+    "加熱": "ヒートアップ",
+    "火花": "ひのこ",
+    "噴射火焰": "かえんほうしゃ",
+    "烈焰風暴": "フレアストーム",
+    "火焰牙": "ほのおのキバ",
+    "閃電拳": "かみなりパンチ",
+    "金屬爪": "メタルクロー",
+    "火焰強化": "フレイムアップ",
+    "燃燒": "もやす",
+    "火焰爪": "ほのおのツメ",
+    "熱力衝撞": "ヒートタックル",
+    "進化機會": "進化チャンス！"
+  },
+  "皮卡丘": {
+    "咬": "かじる",
+    "電擊": "でんきショック",
+    "電擊連打": "エレキラッシュ",
+    "十萬伏特": "１０まんボルト",
+    "打雷": "かみなり",
+    "伏特攻擊": "ボルテッカー",
+    "鋼鐵尾巴": "アイアンテール",
+    "會心電擊": "クリティカルボルト"
+  },
+  "伊布": {
+    "撒嬌": "あまえる",
+    "蹦蹦跳跳": "はねまわる",
+    "尾巴拍擊": "しっぽではたく",
+    "撞擊": "たいあたり",
+    "猛撞": "とっしん",
+    "全力衝刺": "ぜんりょくダッシュ",
+    "咬住": "かみつく",
+    "躺下": "ねころぶ"
+  },
+  "夢幻": {
+    "念力": "ねんりき",
+    "幻象光線": "サイケこうせん",
+    "記憶跳接": "メモリースキップ",
+    "精神射擊": "サイコショット",
+    "精神強念": "サイコキネシス",
+    "反射": "リフレクション",
+    "屏障": "バリアー",
+    "奇蹟光束": "ミラクルビーム"
+  },
+  "大岩蛇": {
+    "衝撞": "ぶつかる",
+    "岩石衝撞": "がんせきタックル",
+    "岩石壁": "ロックウォール",
+    "岩崩": "いわなだれ",
+    "落石": "いわおとし",
+    "狂野衝撞": "ワイルドタックル",
+    "強硬衝擊": "ハードインパクト",
+    "岩石屏障": "がんせきバリア",
+    "鐵尾": "アイアンテール",
+    "陀螺球": "ジャイロボール"
+  },
+  "臭泥": {
+    "毒瓦斯": "どくガス",
+    "劇毒回復": "どくどくヒール",
+    "毒液炸彈": "どくどくボンバー",
+    "汙泥包圍": "ヘドロでかこむ",
+    "黏液投擲": "ベトベトなげ",
+    "毒液拳": "ベノムパンチ",
+    "毒液滑擊": "ベノムスリップ",
+    "汙泥衝撞": "ヘドロタックル",
+    "毒液干擾": "いやがらせベノム"
+  },
+  "大甲": {
+    "剪刀斷頭台": "ハサミギロチン",
+    "必殺鉗": "ひっさつばさみ",
+    "突擊": "とつげき",
+    "狂暴揮擊": "ぎゃくじょうスイング",
+    "集中": "しゅうちゅう",
+    "忍耐": "たえる",
+    "角擊": "つのでたたく",
+    "劈瓦": "かわらわり",
+    "蓄力鉗": "チャージばさみ",
+    "地獄翻滾": "じごくぐるま"
+  },
+  "閃電鳥": {
+    "雙重打雷": "ダブルサンダー",
+    "電磁閃光": "でんじフラッシュ",
+    "放電": "ほうでん",
+    "燕返": "つばめがえし",
+    "飛天": "そらをとぶ",
+    "雷電鎖鏈": "サンダーチェイン",
+    "伏特衝刺": "ボルトラッシュ",
+    "電擊": "でんきショック",
+    "雷鳴之翼": "バリバリウイング",
+    "電箭": "エレキアロー"
+  },
+  "急凍鳥": {
+    "羽棲": "はねやすめ",
+    "飛天": "そらをとぶ",
+    "空氣利刃": "エアカッター",
+    "冰凍射擊": "アイスショット",
+    "冰之翼": "アイスウイング",
+    "冰凍俯衝": "フリーズダイブ",
+    "凍結之刃": "いてつくやいば",
+    "暴風雪": "ブリザードストーム",
+    "絕對零度": "ぜったいれいど",
+    "寒冰吐息": "コールドブレス"
+  },
+  "路卡利歐": {
+    "發勁": "はっけい",
+    "迴旋踢": "まわしげり",
+    "氣場突刺": "オーラづき",
+    "波導彈": "はどうだん",
+    "波動關節": "はどうナックル",
+    "踢擊": "キック",
+    "金屬爪": "メタルクロー",
+    "真空波": "しんくうは"
+  },
+  "巨金怪": {
+    "四則運算": "しそくえんざん",
+    "廣域壓制": "ワイドプレス",
+    "直擊印章": "ストレートスタンプ",
+    "重磅衝撞": "ヘビーボンバー",
+    "彗星拳": "コメットパンチ",
+    "大爆炸": "だいばくはつ",
+    "光束": "ビーム",
+    "鋼鐵之爪": "こうてつのツメ"
+  },
+  "烈空座": {
+    "撕裂": "ひきさく",
+    "龍之波動": "りゅうのはどう",
+    "龍之火焰": "ドラゴンフレイム",
+    "龍爪": "ドラゴンクロー",
+    "龍尾": "ドラゴンテール",
+    "龍之爆破": "ドラゴンバースト",
+    "逆鱗狂暴": "げきりんランページ",
+    "廣域破壞": "ワイドブレイカー",
+    "龍捲風": "たつまき",
+    "打雷": "かみなり"
+  },
+  "甲賀忍蛙": {
+    "水槍": "みずでっぽう",
+    "攀瀑": "たきのぼり",
+    "變幻斬": "へんげぎり",
+    "踢倒": "けたぐり",
+    "水手裏劍": "みずしゅりけん",
+    "分身之術": "ぶんしんのじゅつ",
+    "試刀": "つじぎり",
+    "影子偷襲": "かげうち",
+    "霞斬": "かすみぎり",
+    "起草": "くさわけ"
+  },
+  "波士可多拉": {
+    "鋼鐵身軀": "こうてつボディ",
+    "暴君之盾": "タイラントシールド",
+    "強力鋼鐵": "パワフルスチール",
+    "鐵頭": "アイアンヘッド",
+    "突擊": "とつげき",
+    "冰凍拳": "れいとうパンチ",
+    "金屬爪": "メタルクロー",
+    "鋼之頭槌": "はがねのずつき",
+    "岩石封鎖": "がんせきふうじ",
+    "撞擊": "ぶつかる"
+  },
+  "勾魂眼": {
+    "欺詐": "だましうち",
+    "挖掘": "ほりかえす",
+    "惡之波動": "あくのはどう",
+    "寶石閃耀": "ジュエルフラッシュ",
+    "利爪抓擊": "ツメでひっかく",
+    "煽動": "そそのかす",
+    "冰凍之風": "こごえるかぜ",
+    "暗影爪": "ダーククロー",
+    "絆倒": "ころばす",
+    "幻象光線": "サイケこうせん"
+  },
+  "小鍛匠": {
+    "吸取之吻": "ドレインキッス",
+    "敲打": "たたく",
+    "妖精之風": "ようせいのかぜ",
+    "鐵鎚重擊": "ハンマーストライク",
+    "嬉鬧": "じゃれつく",
+    "金屬爪": "メタルクロー",
+    "推打": "どつく",
+    "哭喊": "なきわめく",
+    "狂野重踏": "ワイルドスタンプ",
+    "奇妙衝擊": "ワンダーインパクト"
+  },
+  "吉利蛋": {
+    "吃蛋": "タマゴうみ",
+    "拍擊": "はたく",
+    "機會衝撞": "チャンスタックル",
+    "蜷身攻擊": "まるまるアタック",
+    "吸取巴掌": "ドレインビンタ",
+    "掌摑": "ひらてうち",
+    "幸運拳": "ラッキーパンチ",
+    "突飛猛撲": "ぶちかます",
+    "噴射火焰": "かえんほうしゃ",
+    "暗影球": "シャドーボール"
+  },
+  "七夕青鳥": {
+    "啄": "つつく",
+    "輕飄飄飛行": "ふわふわひこう",
+    "羽棲": "はねやすめ",
+    "燕返": "つばめがえし",
+    "飛翔": "そらをとぶ",
+    "神鳥猛擊": "ゴッドバード",
+    "月亮之力": "ムーンフォース",
+    "催眠之歌": "スリーピーソング"
+  },
+  "快龍": {
+    "龍之波動": "りゅうのはどう",
+    "利爪劈擊": "ツメできりさく",
+    "颶風之尾": "ハリケーンテール",
+    "神速": "しんそく",
+    "猛力壓碎": "たたきつぶす",
+    "巨龍爆破": "ドラゴンブラスト",
+    "鱗片重壓": "スケイルプレス",
+    "風暴呼喚": "ストームコール"
+  }
 };
 const types = ['火','水','電','草','鬥','超','惡','鋼','飛','龍','無'];
 const labels = {W:'勝',L:'敗',B:'輪空',U:'未記',N:'未出賽'};
 const fields = ['date','event','stage','opponent','format','result','own','enemy','notes'];
-const roundFields = ['us','build','them','theirBuild','first','outcome','moves','dice','detail'];
+const roundFields = ['us','build','them','theirBuild','first','outcome','moves','theirMoves','dice','detail'];
 const faceLabels = ['公面','母面','單能量 1','單能量 2','雙能量 1','雙能量 2'];
 const key = 'plakoro-battle-log-v1';
 const get = id => document.getElementById(id);
@@ -237,53 +515,74 @@ function addRound(data={}) {
   inputs.first.value=data.first||'';
   inputs.outcome.value=data.outcome||'';
 
-  const moveBox=make('fieldset'), chips=make('div'), moveStatus=make('small');
-  chips.className='chips';
-  const footer=make('div'), custom=make('details'), toggle=make('summary','＋ 自訂招式');
-  const editor=make('div'), customName=make('input');
-  footer.className='move-footer'; custom.className='custom-move'; editor.className='move-entry';
-  customName.placeholder='輸入招式名稱'; customName.setAttribute('aria-label','自訂招式名稱');
-  function addCustom() {
-    const name=text(customName.value);
-    if (!role || checked().length>=4 || !name) return;
-    if (/[、,，\n]/.test(name)) {
-      customName.setCustomValidity('請一次輸入一個招式'); customName.reportValidity(); return;
+  function movePicker(caption,roleInput,saved) {
+    const moveBox=make('fieldset'), chips=make('div'), moveStatus=make('small');
+    chips.className='chips';
+    const footer=make('div'), custom=make('details'), toggle=make('summary','＋ 自訂招式');
+    const editor=make('div'), customName=make('input');
+    footer.className='move-footer'; custom.className='custom-move'; editor.className='move-entry';
+    customName.placeholder='輸入招式名稱'; customName.setAttribute('aria-label','自訂招式名稱');
+    function addCustom() {
+      const name=text(customName.value);
+      if (!role || checked().length>=4 || !name) return;
+      if (/[、,，\n]/.test(name)) {
+        customName.setCustomValidity('請一次輸入一個招式'); customName.reportValidity(); return;
+      }
+      drawMoves([...new Set([...checked(),name])]);
+      customName.value=''; custom.open=false;
     }
-    drawMoves([...new Set([...checked(),name])]);
-    customName.value=''; custom.open=false;
-  }
-  customName.oninput=()=>customName.setCustomValidity('');
-  customName.onkeydown=e=>{
-    if(e.key==='Enter' && !e.isComposing) {e.preventDefault();addCustom();}
-  };
-  editor.append(customName,button('加入',addCustom));
-  custom.append(toggle,editor); footer.append(moveStatus,custom);
-  moveBox.append(make('legend','攜帶招式'),chips,footer);
-  row.append(moveBox);
-  let role=text(inputs.us.value);
-  function checked() {return Array.from(chips.querySelectorAll('input:checked'),input=>input.value);}
-  function countMoves() {
-    const count=checked().length;
-    custom.hidden=!role || count>=4;
-    if(custom.hidden) custom.open=false;
-    moveStatus.textContent=`已選 ${count}／4 招`;
-    chips.querySelectorAll('input').forEach(input=>{input.disabled=!input.checked&&count>=4;});
-  }
-  function drawMoves(previous) {
-    chips.textContent='';
-    const known=(catalog[role]||'').split(' ').filter(Boolean);
-    const names=Array.from(new Set([...known,...previous]));
-    if (!names.length) chips.append(make('small',role?'此角色的招式資料待補。':'先選角色，再勾選招式。'));
-    names.forEach(name=>{
-      const check=make('input');
-      check.type='checkbox';check.value=name;check.checked=previous.includes(name);
-      check.onchange=countMoves;
-      const label=make('label');
-      label.append(check,document.createTextNode(' '+name));
-      chips.append(label);
+    customName.oninput=()=>customName.setCustomValidity('');
+    customName.onkeydown=e=>{
+      if(e.key==='Enter' && !e.isComposing) {e.preventDefault();addCustom();}
+    };
+    editor.append(customName,button('加入',addCustom));
+    custom.append(toggle,editor); footer.append(moveStatus,custom);
+    moveBox.append(make('legend',caption),chips,footer);
+    row.append(moveBox);
+    let role=text(roleInput.value);
+    function checked() {return Array.from(chips.querySelectorAll('input:checked'),input=>input.value);}
+    function countMoves() {
+      const count=checked().length;
+      custom.hidden=!role || count>=4;
+      if(custom.hidden) custom.open=false;
+      moveStatus.textContent=`已選 ${count}／4 招`;
+      chips.querySelectorAll('input').forEach(input=>{input.disabled=!input.checked&&count>=4;});
+    }
+    function drawMoves(previous) {
+      chips.textContent='';
+      const known=Object.keys(catalog[role]||{});
+      const names=Array.from(new Set([...known,...previous]));
+      if (!names.length) chips.append(make('small',role?'此角色的招式資料待補。':'先選角色，再勾選招式。'));
+      names.forEach(name=>{
+        const check=make('input');
+        check.type='checkbox';check.value=name;check.checked=previous.includes(name);
+        check.onchange=countMoves;
+        const label=make('label');
+        const names=make('span',name);
+        const japanese=catalog[role]?.[name];
+        if(typeof japanese==='string') {
+          const cardName=make('small',japanese);
+          cardName.lang='ja';
+          names.append(cardName);
+        }
+        label.append(check,names);
+        chips.append(label);
+      });
+      countMoves();
+    }
+    drawMoves(split(saved));
+    roleInput.addEventListener('change',()=>{
+      role=text(roleInput.value);
+      custom.open=false;
+      customName.value='';
+      customName.setCustomValidity('');
+      drawMoves([]);
     });
-    countMoves();
+    return checked;
   }
+  const ownMoves=movePicker('我方攜帶招式',inputs.us,data.moves);
+  const enemyMoves=movePicker('對手攜帶招式',inputs.them,data.theirMoves);
+  let role=text(inputs.us.value);
 
   const diceBox=make('fieldset'), diceGrid=make('div'), preset=select([]), notes=make('input');
   const roundOptions=make('details');
@@ -351,15 +650,13 @@ function addRound(data={}) {
     const nextRole=text(inputs.us.value);
     if (nextRole!==role) {
       role=nextRole;
-      custom.open=false; customName.value=''; customName.setCustomValidity('');
-      drawMoves([]);
       drawPresets();
       dice.forEach((_,index)=>setDie(index,[]));
       notes.value='';
     }
   };
 
-  drawMoves(split(data.moves));drawPresets();
+  drawPresets();
   let parsed=false;
   for (const part of text(data.dice).split('｜')) {
     const match=part.match(/^骰([123])=(.*)$/);
@@ -369,8 +666,8 @@ function addRound(data={}) {
   if (!parsed) notes.value=data.dice||'';
 
   row.collect=()=>{
-    const picked=checked();
-    if (picked.length>4) throw Error(title.textContent+'最多四招。');
+    const picked=ownMoves(), observed=enemyMoves();
+    if (picked.length>4 || observed.length>4) throw Error(title.textContent+'最多四招。');
     const serialized=[];
     dice.forEach((picks,index)=>{
       const faces=picks.map(pair=>pair.map(control=>control.value));
@@ -383,7 +680,7 @@ function addRound(data={}) {
     });
     if (text(notes.value)) serialized.push('備註='+text(notes.value));
     return {...Object.fromEntries(Object.entries(inputs).map(([name,input])=>[name,text(input.value)])),
-      moves:picked.join('、'),dice:serialized.join('｜')};
+      moves:picked.join('、'),theirMoves:observed.join('、'),dice:serialized.join('｜')};
   };
   rounds.append(row);
   renumber();
@@ -521,7 +818,14 @@ function render() {
     if (entry.own||entry.enemy) details.append(make('p',`登記陣容：${entry.own||'未記'} ／ ${entry.enemy||'未記'}`));
     entry.rounds.forEach((round,index)=>{
       details.append(make('p',`${index+1}. ${round.us||'未記'} vs ${round.them||'未記'}｜${labels[round.outcome]||'未記'}`));
-      if (round.moves) details.append(make('p','招式：'+round.moves));
+      for (const [side,role,moves] of [['我方',round.us,round.moves],['對手',round.them,round.theirMoves]]) {
+        if (!moves) continue;
+        const names=split(moves).map(name=>{
+          const ja=catalog[role]?.[name];
+          return typeof ja==='string'?name+'（'+ja+'）':name;
+        });
+        details.append(make('p',side+'招式：'+names.join('、')));
+      }
       if (round.dice) details.append(make('p','骰面：'+round.dice));
       if (round.detail) details.append(make('p',round.detail));
     });
@@ -625,10 +929,10 @@ function init() {
     finally {input.value='';}
   };
   get('csv').onclick=()=>{
-    const rows=[['戰報 ID','日期','賽事','輪次','對手','賽制','整場結果','我方陣容','對手陣容','局次','我方角色','我方流派','對手角色','對手流派','先攻','逐局結果','攜帶招式','骰面','關鍵回合','賽後筆記']];
+    const rows=[['戰報 ID','日期','賽事','輪次','對手','賽制','整場結果','我方陣容','對手陣容','局次','我方角色','我方流派','對手角色','對手流派','先攻','逐局結果','我方攜帶招式','對手攜帶招式','骰面','關鍵回合','賽後筆記']];
     visible().forEach(entry=>{
       const base=[entry.id,entry.date,entry.event,entry.stage,entry.opponent,formats[entry.format],labels[matchResult(entry)],entry.own,entry.enemy];
-      if (!entry.rounds.length) rows.push([...base,...Array(10).fill(''),entry.notes]);
+      if (!entry.rounds.length) rows.push([...base,...Array(roundFields.length+1).fill(''),entry.notes]);
       entry.rounds.forEach((round,index)=>rows.push([...base,index+1,...roundFields.map(name=>name==='outcome'?labels[round[name]]||'':round[name]),entry.notes]));
     });
     const cell=value=>'"'+String(value).replace(/^\s*[=+\-@]/,part=>"'"+part).replace(/"/g,'""')+'"';
