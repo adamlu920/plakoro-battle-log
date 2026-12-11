@@ -418,6 +418,310 @@ const catalog = {
     "風暴呼喚": "ストームコール"
   }
 };
+// Energy requirements from probanavi.com/waza, keyed by role and Japanese card name.
+const moveEnergy = {
+  "妙蛙種子": {
+    "つるのむち": "草×1",
+    "はっぱカッター": "草×2",
+    "やどりぎのタネ": "草×2",
+    "くさむすび": "草×3",
+    "とつげき": "草×3",
+    "ギガドレイン": "草×4",
+    "アシッドボム": "惡×1＋無色×2",
+    "アロマストーム": "草×4",
+    "ひっかける": "草×1",
+    "プチドレイン": "草×2",
+    "タネばくだん": "草×3",
+    "進化チャンス！": "0 能量"
+  },
+  "小火龍": {
+    "ヒートアップ": "火×2",
+    "ひのこ": "火×2",
+    "かえんほうしゃ": "火×3",
+    "フレアストーム": "無色×5",
+    "ほのおのキバ": "火×4",
+    "かみなりパンチ": "電×1＋無色×2",
+    "メタルクロー": "鋼×1＋無色×2",
+    "フレイムアップ": "火×3",
+    "もやす": "火×1",
+    "ほのおのツメ": "火×2",
+    "ヒートタックル": "火×3",
+    "進化チャンス！": "0 能量"
+  },
+  "傑尼龜": {
+    "からにこもる": "水×1",
+    "みずのはどう": "水×2",
+    "シェルアタック": "水×3",
+    "ハイドロアンガー": "水×4",
+    "みずでっぽう": "水×1",
+    "バブルこうせん": "水×3",
+    "マッドショット": "鬥×1＋無色×3",
+    "カチカチこうら": "水×3",
+    "みずかけ": "水×1",
+    "こうらタックル": "水×2",
+    "かいてんアタック": "水×3",
+    "進化チャンス！": "0 能量"
+  },
+  "皮卡丘": {
+    "かじる": "電×1",
+    "でんきショック": "電×2",
+    "エレキラッシュ": "電×2",
+    "１０まんボルト": "電×3",
+    "かみなり": "電×3",
+    "ボルテッカー": "電×4",
+    "アイアンテール": "鋼×1",
+    "クリティカルボルト": "電×4"
+  },
+  "伊布": {
+    "あまえる": "超×1",
+    "はねまわる": "飛×3",
+    "しっぽではたく": "飛×1",
+    "たいあたり": "飛×2",
+    "とっしん": "飛×2",
+    "ぜんりょくダッシュ": "無色×5",
+    "かみつく": "惡×1＋無色×2",
+    "ねころぶ": "飛×2"
+  },
+  "夢幻": {
+    "ねんりき": "超×1",
+    "サイケこうせん": "超×2",
+    "メモリースキップ": "超×2",
+    "サイコショット": "超×3",
+    "サイコキネシス": "超×3",
+    "リフレクション": "超×4",
+    "バリアー": "超×2",
+    "ミラクルビーム": "超×2"
+  },
+  "大甲": {
+    "ハサミギロチン": "草×5",
+    "ひっさつばさみ": "草×4",
+    "とつげき": "草×3",
+    "ぎゃくじょうスイング": "草×3",
+    "しゅうちゅう": "草×1",
+    "たえる": "草×2",
+    "つのでたたく": "草×3",
+    "かわらわり": "鬥×1",
+    "チャージばさみ": "草×2",
+    "じごくぐるま": "鬥×1＋無色×3"
+  },
+  "火焰鳥": {
+    "ウイングラッシュ": "飛×1",
+    "そらをとぶ": "飛×1＋無色×2",
+    "ほのおのつばさ": "火×2",
+    "ほのおのうず": "火×2",
+    "ヒートブレス": "火×3",
+    "ねっぷう": "火×3",
+    "もえつきる": "火×4",
+    "かえんほうしゃ": "火×4",
+    "フレアドライブ": "火×5",
+    "ぼうふう": "飛×1＋無色×3"
+  },
+  "急凍鳥": {
+    "はねやすめ": "飛×2",
+    "そらをとぶ": "飛×1＋無色×2",
+    "エアカッター": "飛×1＋無色×3",
+    "アイスショット": "水×2",
+    "アイスウイング": "水×2",
+    "フリーズダイブ": "水×1",
+    "いてつくやいば": "水×3",
+    "ブリザードストーム": "水×4",
+    "ぜったいれいど": "水×4",
+    "コールドブレス": "水×3"
+  },
+  "閃電鳥": {
+    "ダブルサンダー": "電×1",
+    "でんじフラッシュ": "電×2",
+    "ほうでん": "電×3",
+    "つばめがえし": "飛×1",
+    "そらをとぶ": "飛×1＋無色×2",
+    "サンダーチェイン": "電×4",
+    "ボルトラッシュ": "電×4",
+    "でんきショック": "電×1",
+    "バリバリウイング": "飛×1＋無色×4",
+    "エレキアロー": "電×2"
+  },
+  "大岩蛇": {
+    "ぶつかる": "鬥×1",
+    "がんせきタックル": "鬥×2",
+    "ロックウォール": "鬥×3",
+    "いわなだれ": "鬥×2",
+    "いわおとし": "鬥×3",
+    "ワイルドタックル": "鬥×3",
+    "ハードインパクト": "鬥×4",
+    "がんせきバリア": "鬥×4",
+    "アイアンテール": "鋼×1＋無色×2",
+    "ジャイロボール": "鋼×1＋無色×2"
+  },
+  "臭泥": {
+    "どくガス": "惡×1",
+    "どくどくヒール": "惡×3",
+    "どくどくボンバー": "惡×3",
+    "ヘドロでかこむ": "惡×3",
+    "ベトベトなげ": "惡×2",
+    "ベノムパンチ": "惡×4",
+    "ベノムスリップ": "惡×2",
+    "ヘドロタックル": "惡×3",
+    "いやがらせベノム": "惡×4"
+  },
+  "耿鬼": {
+    "ホロウショット": "惡×2",
+    "まっさかさま": "惡×2",
+    "かげしばり": "惡×3",
+    "ヘドロばくだん": "惡×3",
+    "ファントムトリック": "惡×4",
+    "ガスでつつむ": "惡×1",
+    "サイコウェーブ": "超×1＋無色×3"
+  },
+  "巨金怪": {
+    "しそくえんざん": "鋼×2",
+    "ワイドプレス": "鋼×2",
+    "ストレートスタンプ": "鋼×3",
+    "ヘビーボンバー": "鋼×4",
+    "コメットパンチ": "鋼×3",
+    "だいばくはつ": "無色×5",
+    "ビーム": "鋼×1"
+  },
+  "路卡利歐": {
+    "はっけい": "鬥×2",
+    "まわしげり": "鬥×3",
+    "オーラづき": "鬥×3",
+    "はどうだん": "鬥×4",
+    "はどうナックル": "鬥×2",
+    "キック": "鬥×1",
+    "メタルクロー": "鋼×1＋無色×3"
+  },
+  "甲賀忍蛙": {
+    "みずでっぽう": "水×1",
+    "たきのぼり": "水×2",
+    "へんげぎり": "水×2",
+    "けたぐり": "鬥×1＋無色×2",
+    "みずしゅりけん": "水×3",
+    "ぶんしんのじゅつ": "水×4",
+    "つじぎり": "惡×1＋無色×3",
+    "かげうち": "超×1＋無色×2",
+    "かすみぎり": "水×2",
+    "くさわけ": "草×1＋無色×2"
+  },
+  "小鍛匠": {
+    "ドレインキッス": "超×2",
+    "たたく": "超×1",
+    "ようせいのかぜ": "超×2",
+    "ハンマーストライク": "超×3",
+    "じゃれつく": "超×4",
+    "メタルクロー": "鋼×1＋無色×1",
+    "どつく": "超×1",
+    "なきわめく": "超×3",
+    "ワイルドスタンプ": "超×3",
+    "ワンダーインパクト": "超×4"
+  },
+  "勾魂眼": {
+    "だましうち": "惡×2",
+    "ほりかえす": "惡×2",
+    "あくのはどう": "惡×3",
+    "ジュエルフラッシュ": "惡×4",
+    "ツメでひっかく": "惡×1",
+    "そそのかす": "惡×3",
+    "こごえるかぜ": "水×1",
+    "ダーククロー": "惡×1",
+    "ころばす": "惡×2",
+    "サイケこうせん": "超×2"
+  },
+  "波士可多拉": {
+    "こうてつボディ": "鋼×2",
+    "タイラントシールド": "鋼×3",
+    "パワフルスチール": "鋼×3",
+    "アイアンヘッド": "鋼×3",
+    "とつげき": "鋼×4",
+    "れいとうパンチ": "水×1＋無色×3",
+    "メタルクロー": "鋼×1",
+    "はがねのずつき": "鋼×2",
+    "がんせきふうじ": "鬥×1＋無色×3",
+    "ぶつかる": "鋼×1"
+  },
+  "烈空座": {
+    "ひきさく": "火×1",
+    "りゅうのはどう": "火×2",
+    "ドラゴンフレイム": "火×2＋無色×2",
+    "ドラゴンクロー": "火×1＋電×1",
+    "ドラゴンテール": "火×1＋電×2",
+    "ドラゴンバースト": "火×1＋無色×3",
+    "げきりんランページ": "火×3＋電×2",
+    "ワイドブレイカー": "火×2＋電×1",
+    "たつまき": "電×1",
+    "かみなり": "電×3"
+  },
+  "吉利蛋": {
+    "タマゴうみ": "飛×2",
+    "はたく": "飛×2",
+    "チャンスタックル": "飛×2",
+    "まるまるアタック": "飛×3",
+    "ドレインビンタ": "飛×4",
+    "ひらてうち": "飛×1",
+    "ラッキーパンチ": "飛×3",
+    "ぶちかます": "飛×4",
+    "かえんほうしゃ": "火×1＋無色×3",
+    "シャドーボール": "超×1＋無色×3"
+  },
+  "七夕青鳥": {
+    "つつく": "飛×1",
+    "ふわふわひこう": "飛×2",
+    "はねやすめ": "飛×2",
+    "つばめがえし": "飛×3",
+    "そらをとぶ": "飛×3",
+    "ゴッドバード": "飛×4",
+    "ムーンフォース": "超×1＋無色×3",
+    "スリーピーソング": "飛×3"
+  },
+  "快龍": {
+    "りゅうのはどう": "水×1＋電×1",
+    "ツメできりさく": "電×2",
+    "ハリケーンテール": "電×2＋無色×2",
+    "しんそく": "無色×4",
+    "たたきつぶす": "水×3",
+    "ドラゴンブラスト": "水×3＋電×2",
+    "スケイルプレス": "水×2＋無色×2",
+    "ストームコール": "水×2＋電×2"
+  },
+  "妙蛙草": {
+    "リーフタックル": "草×3",
+    "ねむりごな": "草×4",
+    "メガドレイン": "草×5",
+    "進化チャンス！": "0 能量"
+  },
+  "妙蛙花": {
+    "パワードレイン": "草×5",
+    "こうごうせい": "草×5",
+    "リーフストーム": "草×6",
+    "ブロッサムトルネード": "無色×7",
+    "ポイズンウィップ": "惡×1＋無色×5"
+  },
+  "火恐龍": {
+    "ひをはく": "火×3",
+    "あついえんまく": "火×4",
+    "フレアテール": "火×5",
+    "進化チャンス！": "0 能量"
+  },
+  "噴火龍": {
+    "フレイムアクセル": "火×4",
+    "ほのおのつばさ": "火×5",
+    "フレアストーム": "無色×7",
+    "ブラストバーン": "火×8",
+    "かみなりパンチ": "電×1＋無色×5"
+  },
+  "卡咪龜": {
+    "スプラッシュ": "水×3",
+    "こうらプレス": "水×4",
+    "アクアテール": "水×5",
+    "進化チャンス！": "0 能量"
+  },
+  "水箭龜": {
+    "こうらストライク": "水×4",
+    "ダブルランチャー": "水×5",
+    "ハイドロアンガー": "水×6",
+    "げきりゅうシェルター": "無色×7",
+    "きあいだま": "鬥×1＋無色×5"
+  }
+};
 const types = ['火','水','電','草','鬥','超','惡','鋼','飛','龍','無'];
 const labels = {W:'勝',L:'敗',B:'輪空',U:'未記',N:'未出賽'};
 const fields = ['date','event','stage','opponent','format','result','own','enemy','notes'];
@@ -564,6 +868,7 @@ function addRound(data={}) {
           const cardName=make('small',japanese);
           cardName.lang='ja';
           names.append(cardName);
+          names.append(make('small',moveEnergy[role]?.[japanese] || '能量待核對'));
         }
         label.append(check,names);
         chips.append(label);
@@ -576,9 +881,13 @@ function addRound(data={}) {
       custom.open=false;
       customName.value='';
       customName.setCustomValidity('');
-      drawMoves([]);
+      const remembered=roleInput===inputs.us && controls.format.value==='blind'
+        ? entries.filter(entry=>entry.format==='blind').flatMap(entry=>entry.rounds)
+          .find(round=>round.us===role && round.moves)
+        : null;
+      drawMoves(split(remembered?.moves).slice(0,4));
     });
-    return checked;
+    return {checked,drawMoves};
   }
   const ownMoves=movePicker('我方攜帶招式',inputs.us,data.moves);
   const enemyMoves=movePicker('對手攜帶招式',inputs.them,data.theirMoves);
@@ -657,16 +966,28 @@ function addRound(data={}) {
   };
 
   drawPresets();
-  let parsed=false;
-  for (const part of text(data.dice).split('｜')) {
+  function loadDice(value) {
+    dice.forEach((_,index)=>setDie(index,[]));
+    notes.value='';
+    let parsed=false;
+    for (const part of text(value).split('｜')) {
     const match=part.match(/^骰([123])=(.*)$/);
     if (match) {setDie(Number(match[1])-1,split(match[2]));parsed=true;}
     else if (part.startsWith('備註=')) {notes.value=part.slice(3);parsed=true;}
   }
-  if (!parsed) notes.value=data.dice||'';
+    if (!parsed) notes.value=value||'';
+  }
+  loadDice(data.dice);
+  row.applyOwn=source=>{
+    inputs.us.value=source.us;
+    inputs.us.dispatchEvent(new Event('change'));
+    inputs.build.value=source.build||'';
+    ownMoves.drawMoves(split(source.moves));
+    loadDice(source.dice);
+  };
 
   row.collect=()=>{
-    const picked=ownMoves(), observed=enemyMoves();
+    const picked=ownMoves.checked(), observed=enemyMoves.checked();
     if (picked.length>4 || observed.length>4) throw Error(title.textContent+'最多四招。');
     const serialized=[];
     dice.forEach((picks,index)=>{
@@ -699,6 +1020,7 @@ function syncSlots() {
     row.querySelector('button').hidden=blind && i<3;
   });
   get('round-add').hidden=blind;
+  get('reuse-team').hidden=!blind;
 }
 function reset() {
   editing='';
@@ -738,10 +1060,23 @@ function category(entry) {
   if (['wheel','rotation'].includes(entry.format)) return '車輪／輪轉擊墜';
   return entry.format==='other'?'其他賽制逐局':'BO3 單局';
 }
+function isExtra(entry,index) {
+  const [a,b]=entry.rounds;
+  return index===2 && category(entry)==='BO3 單局' && ['W','L'].includes(a?.outcome) &&
+    a.outcome===b?.outcome && ['W','L'].includes(entry.rounds[index]?.outcome);
+}
 function matchResult(entry) {
   if (entry.result!=='auto') return entry.result;
   if (entry.format==='other') return 'U';
   const target=category(entry)==='BO3 單局'?2:3;
+  if (target===2) {
+    let wins=0, losses=0;
+    for (const round of entry.rounds) {
+      if (round.outcome==='W' && ++wins===2) return 'W';
+      if (round.outcome==='L' && ++losses===2) return 'L';
+    }
+    return 'U';
+  }
   const wins=entry.rounds.filter(round=>round.outcome==='W').length;
   const losses=entry.rounds.filter(round=>round.outcome==='L').length;
   if (wins===target&&losses<target) return 'W';
@@ -817,7 +1152,7 @@ function render() {
     details.append(make('p',`${formats[entry.format]}${entry.opponent?'｜對手 '+entry.opponent:''}`));
     if (entry.own||entry.enemy) details.append(make('p',`登記陣容：${entry.own||'未記'} ／ ${entry.enemy||'未記'}`));
     entry.rounds.forEach((round,index)=>{
-      details.append(make('p',`${index+1}. ${round.us||'未記'} vs ${round.them||'未記'}｜${labels[round.outcome]||'未記'}`));
+      details.append(make('p',`${index+1}${isExtra(entry,index)?'（加打）':''}. ${round.us||'未記'} vs ${round.them||'未記'}｜${labels[round.outcome]||'未記'}`));
       for (const [side,role,moves] of [['我方',round.us,round.moves],['對手',round.them,round.theirMoves]]) {
         if (!moves) continue;
         const names=split(moves).map(name=>{
@@ -884,7 +1219,16 @@ function init() {
   addBar.append(button('＋ 加一局／擊墜',()=>addRound()),button('補到三局',()=>{while(rounds.children.length<3)addRound();}));
   const save=make('button','儲存戰報');save.type='submit';save.className='primary';
   saveBar.append(save,button('清空表單',()=>{reset();message('已清空表單。');}));
-  form.append(grid,rounds,addBar);
+  const reuse=button('套用上次盲排陣容',()=>{
+    const last=entries.find(entry=>entry.format==='blind' && entry.rounds.length===3 && entry.rounds.every(round=>round.us));
+    if (!last) {message('還沒有儲存過三棒齊全的盲排陣容。');return;}
+    if (!confirm('套用上次的三棒角色、配招與骰組？目前的我方配置將被取代。')) return;
+    last.rounds.forEach((source,index)=>rounds.children[index].applyOwn(source));
+    controls.own.value=last.own || last.rounds.map(round=>round.us).join('、');
+    message('已套用我方三棒陣容。');
+  });
+  reuse.id='reuse-team';
+  form.append(grid,reuse,rounds,addBar);
   controls.notes=field(form,'賽後筆記',make('textarea'));
   form.append(saveBar);
   get('editor').append(form);
@@ -901,8 +1245,7 @@ function init() {
       if (raw.format==='blind' && raw.rounds.length===3) {
         const [a,b,c]=raw.rounds;
         if (['W','L'].includes(a.outcome) && a.outcome===b.outcome) {
-          if (['W','L'].includes(c.outcome)) throw Error('前兩棒已分出勝負，請確認第三棒結果。');
-          c.outcome='N';
+          if (!c.outcome && !c.first && !c.them && !c.detail && !c.theirMoves) c.outcome='N';
         }
       }
       const entry=normalize(raw);
@@ -929,11 +1272,11 @@ function init() {
     finally {input.value='';}
   };
   get('csv').onclick=()=>{
-    const rows=[['戰報 ID','日期','賽事','輪次','對手','賽制','整場結果','我方陣容','對手陣容','局次','我方角色','我方流派','對手角色','對手流派','先攻','逐局結果','我方攜帶招式','對手攜帶招式','骰面','關鍵回合','賽後筆記']];
+    const rows=[['戰報 ID','日期','賽事','輪次','對手','賽制','整場結果','我方陣容','對手陣容','局次','我方角色','我方流派','對手角色','對手流派','先攻','逐局結果','我方攜帶招式','對手攜帶招式','骰面','關鍵回合','賽後筆記','加打局']];
     visible().forEach(entry=>{
       const base=[entry.id,entry.date,entry.event,entry.stage,entry.opponent,formats[entry.format],labels[matchResult(entry)],entry.own,entry.enemy];
-      if (!entry.rounds.length) rows.push([...base,...Array(roundFields.length+1).fill(''),entry.notes]);
-      entry.rounds.forEach((round,index)=>rows.push([...base,index+1,...roundFields.map(name=>name==='outcome'?labels[round[name]]||'':round[name]),entry.notes]));
+      if (!entry.rounds.length) rows.push([...base,...Array(roundFields.length+1).fill(''),entry.notes,'']);
+      entry.rounds.forEach((round,index)=>rows.push([...base,index+1,...roundFields.map(name=>name==='outcome'?labels[round[name]]||'':round[name]),entry.notes,isExtra(entry,index)?'是':'']));
     });
     const cell=value=>'"'+String(value).replace(/^\s*[=+\-@]/,part=>"'"+part).replace(/"/g,'""')+'"';
     download('PLAKORO_battles.csv','\uFEFF'+rows.map(row=>row.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8');
